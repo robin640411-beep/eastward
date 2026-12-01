@@ -16,6 +16,7 @@ import {ROAD_GROUND,groundedBox,groundRatio,groundShadow} from './scenery-ground
 import {vehicleDriverAnchor,drawEncounterCue} from './encounter-marker.js';
 import {biomeAt,tripPose,enemyLayout,lightingAt,mixHex,ease,clamp01} from './journey-view-model.js';
 import {lightingMood,sunShadowVector,drawCastShadow,drawRoadDepthAndWetness,drawAtmosphereGrade,drawRoadsideEmissions,drawEncounterEmissions,drawPlayerVehicleLights} from './lighting-effects.js';
+import {enemyCombatMotion,stageCameraShake} from './combat-motion.js';
 const W=384,H=240,images=new Map();let imageRevision=0;let reduced=reducedMotion(),stormStrength=0,stormStarted=0,stormKey='',currentMood=null,currentShadow=null;
 let canvas,ctx,state,assets,encounters,lastFrame=0,lastTime=0,clock=0,roadTravel=0,eventAt=0,key='',actionAt=-10,feedback=[],actionKind='',travelAt=0,tripDuration=12000,speed=1,viewZoom=.84,viewCarX=24,displayMinute=-1,selectedTarget=null,lightMinute=null,beat=null,beatAt=0,playback=false;
 let encounterCue=null,cueKey=null,cueStartedAt=0,cueAnchor=null;
@@ -363,20 +364,22 @@ function battle(){
  if(b.mode==='vehicle'){vehicleChase();return;}
  const {enemies,layout,art}=battleFormation(b);
  const age=(performance.now()-beatAt)/1000,since=age*1000-IMPACT_MS;
+ const cam=beat&&age>=0&&age<=BEAT_MS/1000?stageCameraShake(beat,age,reduced):{dx:0,dy:0};
+ const shaking=cam.dx!==0||cam.dy!==0;
+ if(shaking){ctx.save();ctx.translate(cam.dx,cam.dy);}
  battleBackground();
+ const victimAnchor=beat?.target?partyAnchor(state.party,beat.target):null;
+ const actorAnchor=beat?.actor?partyAnchor(state.party,beat.actor):null;
  for(const [i,e] of enemies.entries()){
   const l=layout[i],struck=beat?.effects.some(f=>f.side==='enemies'&&f.id===e.id&&f.amount<0);
   const knockout=e.hp<=0;
   if(knockout&&(!struck||since>=580))continue;
-  const attacking=beat?.side==='enemies'&&beat.actor===e.id&&['attack','psi'].includes(beat.kind);
-  const victim=partyAnchor(state.party,beat?.target);
-  const direction=(victim?.cx??l.cx)>=l.cx?1:-1;
-  const push=attacking&&!reduced?clamp01((age-.22)/.12)*(1-clamp01((age-.40)/.18)):0;
-  const recoil=struck&&since>=0&&!reduced?1-clamp01((since-60)/160):0;
-  const actor=partyAnchor(state.party,beat?.actor);
-  const away=l.cx>=(actor?.cx??l.cx)?1:-1;
-  const dx=Math.round(push*6*direction+away*recoil*5);
-  const y=l.cy-l.h/2+Math.round(push*9-recoil*3+(reduced||knockout?0:Math.sin(clock*1.8+i)));
+  const motion=enemyCombatMotion({
+   enemy:e,index:i,lane:l,beat:knockout?null:beat,ageSec:age,
+   actorAnchorX:actorAnchor?.cx??null,victimAnchorX:victimAnchor?.cx??null,
+   clock,soft:reduced
+  });
+  const y=l.cy-l.h/2+motion.dy;
   ctx.save();
   if(knockout&&struck&&since>=0){
    const floating=['drone','wing','swarm'].includes(e.key)||e.bossId==='fallen_angel';
@@ -384,7 +387,6 @@ function battle(){
    const blink=since>=180?(Math.floor(since/52)%2===0?.15:1):1;
    ctx.globalAlpha=fade*blink;
    if(floating){
-    // Aerial enemy shudders, drops, and bursts with pixel sparks as it flickers out
     const drop=Math.round(clamp01(since/320)*18),sh=Math.round(Math.sin(since*.14)*3);
     paintCombatant(art[i],l.cx-l.w/2-7+sh,y+drop,l.w+14,l.h);
     if(since<360){
@@ -392,7 +394,6 @@ function battle(){
      for(let k=0;k<6;k++){const a=k*1.05+u,r=5+u*22;rect(l.cx+Math.cos(a)*r,l.cy+drop+Math.sin(a)*r,2,2,k%2?'#fff0cc':'#f0a050');}
     }
    }else{
-    // Grounded enemy topples sideways 90deg onto the ground, kicks up dust, then flickers out!
     const fall=ease(clamp01(since/220)),dir=i%2===0?1:-1;
     const pivX=l.cx,pivY=l.cy+l.h/2;
     rect(l.cx-l.w*.42,pivY+3,l.w*.84,4,'#101b2b66');
@@ -407,11 +408,61 @@ function battle(){
     }
    }
   }else{
-   rect(l.cx-l.w*.36,l.cy+l.h/2+4,l.w*.72,4,'#101b2b88');
-   paintCombatant(art[i],l.cx-l.w/2-7+dx,y,l.w+14,l.h);
+   // Ground contact shadow follows horizontal motion and squash/stretch
+   const shadowW=Math.round(l.w*.72*motion.scaleX);
+   rect(l.cx+motion.dx-shadowW/2,l.cy+l.h/2+3,shadowW,4,'#0d172499');
+   // Afterimage ghost when sidestepping a missed attack
+   if(motion.dodgeGhost){
+    ctx.save();
+    ctx.globalAlpha=motion.dodgeGhost.alpha;
+    paintCombatant(art[i],l.cx-l.w/2-7+motion.dodgeGhost.dx,l.cy-l.h/2+motion.dodgeGhost.dy,l.w+14,l.h);
+    ctx.restore();
+   }
+   // PSI windup aura motes
+   if(motion.psiCharge){
+    ctx.fillStyle='#8ce8ff';
+    for(let k=0;k<5;k++){
+     const ang=clock*9+k*1.25,rx=l.cx+Math.cos(ang)*(l.w*.42),ry=l.cy+Math.sin(ang)*(l.h*.32);
+     rect(rx-1,ry-1,3,3,k%2?'#8ce8ff':'#e2b8ff');
+    }
+   }
+   // Main enemy sprite with subtle squash & stretch around feet pivot
+   const pivX=l.cx+motion.dx,pivY=l.cy+l.h/2+motion.dy;
+   if(Math.abs(motion.scaleX-1)>.005||Math.abs(motion.scaleY-1)>.005){
+    ctx.save();
+    ctx.translate(pivX,pivY);
+    ctx.scale(motion.scaleX,motion.scaleY);
+    paintCombatant(art[i],-(l.w+14)/2,-l.h,l.w+14,l.h);
+    ctx.restore();
+   }else{
+    paintCombatant(art[i],l.cx-l.w/2-7+motion.dx,y,l.w+14,l.h);
+   }
+   // Crisp 16-bit hit-flash silhouette bars on impact
+   if(motion.hitFlash){
+    ctx.globalAlpha=.55;
+    rect(pivX-l.w*.28,l.cy-l.h*.32+motion.dy,l.w*.56,l.h*.58,'#fff6dc');
+    ctx.globalAlpha=1;
+   }
+   // Footwork dust puffs on dash lunge / knockback / dodge
+   if(Math.abs(motion.dustKick)>.1){
+    const dir=motion.dustKick>0?1:-1,strength=Math.min(1,Math.abs(motion.dustKick));
+    ctx.globalAlpha=.58*strength;
+    for(let k=0;k<4;k++){
+     rect(pivX+dir*(10+k*7),l.cy+l.h/2-1-(k%2)*3,3+k%2,2,'#cfc4aa');
+    }
+    ctx.globalAlpha=1;
+   }
+   // Metallic deflection sparks on 0-damage / armored block
+   if(motion.guardSpark){
+    for(let k=0;k<4;k++){
+     const a=k*1.57+.78;
+     rect(pivX+Math.cos(a)*14,l.cy+Math.sin(a)*14,3,3,k%2?'#b8ecff':'#ffffff');
+    }
+   }
   }
   ctx.restore();
  }
+ if(shaking)ctx.restore();
 }
 function battleForeground(){
  if(!beat)return;

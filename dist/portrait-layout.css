@@ -543,6 +543,27 @@
   padding-bottom: 4px;
 }
 
+/* Overhead floating enemy name & HP plates in character battles + upper sky in vehicle battles */
+.portrait-layout .world-target .enemy-caption {
+  top: var(--caption-top, 18%);
+  bottom: auto;
+  left: var(--caption-x, 50%);
+  width: min(108px, 95%);
+  transform: translateX(-50%);
+  padding: 3px 6px 4px;
+  border: 1px solid #6b8090;
+  border-radius: 4px;
+  background: rgba(18, 30, 44, 0.9);
+  box-shadow: 0 2px 6px rgba(6, 12, 20, 0.55);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.portrait-layout .world-target .enemy-caption .bar i {
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.portrait-layout .world-target.await-target::before {
+  top: max(2%, calc(var(--caption-top, 18%) - 15px));
+  left: calc(var(--caption-x, 50%) - 6px);
+}
 /* Vehicle battle: keep enemy vehicle info centered in the upper sky, never covering player car */
 .vehicle-battle .world-target .enemy-caption {
   top: 16%;
@@ -554,6 +575,55 @@
 }
 .vehicle-battle .world-target.await-target::before {
   top: 6%;
+}
+
+/* Dynamic combat UI motion: enemy overhead plate + party slot reactions */
+:root:not([data-motion="soft"]) .world-target.is-hit .enemy-caption {
+  border-color: #ff8f7a;
+  background: rgba(88, 34, 34, 0.92);
+  animation: enemyPlateHit 0.32s steps(2);
+}
+:root:not([data-motion="soft"]) .world-target.is-dodging .enemy-caption {
+  border-color: #9be3e8;
+  animation: enemyPlateDodge 0.42s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+:root:not([data-motion="soft"]) .world-target.is-acting .enemy-caption {
+  border-color: #f5d380;
+  transform: translateX(-50%) translateY(2px) scale(1.04);
+}
+:root:not([data-motion="soft"]) .portrait-layout .battle-slot[data-pose="hit"][data-phase="contact"] {
+  animation: partySlotShake 0.34s steps(2);
+}
+:root:not([data-motion="soft"]) .portrait-layout .battle-slot[data-pose="evade"][data-phase="contact"] {
+  animation: partySlotDodge 0.42s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+:root:not([data-motion="soft"]) .portrait-layout .battle-slot[data-pose="guard"][data-phase="contact"] .member {
+  border-color: #8ce4ff;
+  box-shadow: 0 0 8px rgba(140, 228, 255, 0.45);
+}
+:root:not([data-motion="soft"]) .portrait-layout .battle-slot[data-pose="attack"][data-phase="windup"] {
+  transform: translateY(-3px);
+  transition: transform 0.12s ease-out;
+}
+@keyframes enemyPlateHit {
+  0%, 100% { transform: translateX(-50%); }
+  20% { transform: translateX(calc(-50% - 6px)) translateY(-2px); }
+  45% { transform: translateX(calc(-50% + 6px)) translateY(1px); }
+  70% { transform: translateX(calc(-50% - 4px)); }
+}
+@keyframes enemyPlateDodge {
+  0%, 100% { transform: translateX(-50%); }
+  35%, 55% { transform: translateX(calc(-50% + 18px)); opacity: 0.82; }
+}
+@keyframes partySlotShake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-5px, 2px); }
+  45% { transform: translate(5px, -2px); }
+  70% { transform: translate(-3px, 1px); }
+}
+@keyframes partySlotDodge {
+  0%, 100% { transform: translateX(0); }
+  35%, 55% { transform: translateX(12px); }
 }
 .portrait-layout > .party-strip {
   border-top: 1px solid #354752;
