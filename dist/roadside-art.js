@@ -1,5 +1,6 @@
 import {ROADSIDE_PROFILES,roadsideItems,roadsideTraffic,sceneryRandom} from './roadside-model.js';
 import {ROAD_GROUND,groundedBox,groundShadow,propGround} from './scenery-ground.js';
+import {drawCastShadow} from './lighting-effects.js';
 const sprites=new Map();
 // Plaques attach to a real panel, rail or post. Low structures have low mounts.
 export const ROADSIDE_MOUNTS=Object.freeze({pole:[49,38,13,14],sign:[62,42,16,15],lamp:[58,47,7,9],shelter:[68,61,12,17],rail:[60,81,14,7],barrier:[48,81,14,16],container:[62,72,16,12],tower:[47,32,14,17]});
@@ -101,14 +102,14 @@ export function roadsideSprite(type,biome,variant){variant%=6;const key=type+':'
  if(['dust','salt','rust'].includes(p.weather)){q.globalCompositeOperation='source-atop';for(let i=0;i<16;i++){r(Math.floor(sceneryRandom(variant,i,7)*100)+6,Math.floor(sceneryRandom(variant,i,11)*64)+40,2+i%4,1,i%2?accent:trim);}q.globalCompositeOperation='source-over';}
  if(sprites.size>=96)sprites.delete(sprites.keys().next().value);sprites.set(key,c);return c;
 }
-export function drawRoadside(ctx,{seed,region,travel,seconds,assets,image}){const p=ROADSIDE_PROFILES[region.id]||ROADSIDE_PROFILES.salt;
+export function drawRoadside(ctx,{seed,region,travel,seconds,assets,image,shadowVec=null}){const p=ROADSIDE_PROFILES[region.id]||ROADSIDE_PROFILES.salt;
  const depth=item=>item.type==='building'?ROAD_GROUND.building:item.type==='vehicle'?ROAD_GROUND.parked:ROAD_GROUND.prop;
  for(const item of roadsideItems(seed,region,travel).sort((a,b)=>depth(a)-depth(b))){const {type,x,variant,scale}=item;ctx.save();ctx.globalAlpha*=.94;
   if(type==='building'){const kind=p.facades[variant%p.facades.length],a=assets.facilities[kind],picture=a&&image(a.image),w=(kind==='warehouse'?110:96)*scale;
-   if(picture){const box=groundedBox(a,x,ROAD_GROUND.building,w);groundShadow(ctx,a,box);ctx.drawImage(picture,...a.rect,box.x,box.y,box.width,box.height);}
-  }else if(type==='vehicle'){const model=p.vehicles[variant%p.vehicles.length],a=assets.vehicles[model],picture=image(a.image),w=78*scale;if(picture){const box=groundedBox(a,x,ROAD_GROUND.parked,w,w*72/160);groundShadow(ctx,a,box,.4);ctx.drawImage(picture,box.x,box.y,box.width,box.height);}}
-  else {const size=type==='pole'?106*scale:type==='tower'?99*scale:91*scale,box=groundedBox({ground:propGround(type)},x,ROAD_GROUND.prop,size,size);ctx.drawImage(roadsideSprite(type,region.id,variant),box.x,box.y,box.width,box.height);}
+   if(picture){const box=groundedBox(a,x,ROAD_GROUND.building,w);if(shadowVec)drawCastShadow(ctx,a,box,shadowVec);else groundShadow(ctx,a,box);ctx.drawImage(picture,...a.rect,box.x,box.y,box.width,box.height);}
+  }else if(type==='vehicle'){const model=p.vehicles[variant%p.vehicles.length],a=assets.vehicles[model],picture=image(a.image),w=78*scale;if(picture){const box=groundedBox(a,x,ROAD_GROUND.parked,w,w*72/160);if(shadowVec)drawCastShadow(ctx,a,box,shadowVec,1.1);else groundShadow(ctx,a,box,.4);ctx.drawImage(picture,box.x,box.y,box.width,box.height);}}
+  else {const size=type==='pole'?106*scale:type==='tower'?99*scale:91*scale,box=groundedBox({ground:propGround(type)},x,ROAD_GROUND.prop,size,size);if(shadowVec&&type!=='rail')drawCastShadow(ctx,null,box,shadowVec,.75);ctx.drawImage(roadsideSprite(type,region.id,variant),box.x,box.y,box.width,box.height);}
   ctx.restore();
  }
- for(const car of roadsideTraffic(seed,region,travel,seconds)){const a=assets.vehicles[car.vehicle],picture=image(a.image);if(!picture)continue;const w=83,h=w*72/160,box=groundedBox(a,car.x,ROAD_GROUND.traffic,w,h);groundShadow(ctx,a,box,.4);ctx.save();ctx.translate(box.x+w,box.y);ctx.scale(-1,1);ctx.drawImage(picture,0,0,w,h);ctx.restore();}
+ for(const car of roadsideTraffic(seed,region,travel,seconds)){const a=assets.vehicles[car.vehicle],picture=image(a.image);if(!picture)continue;const w=83,h=w*72/160,box=groundedBox(a,car.x,ROAD_GROUND.traffic,w,h);if(shadowVec)drawCastShadow(ctx,a,box,shadowVec,1.15);else groundShadow(ctx,a,box,.4);ctx.save();ctx.translate(box.x+w,box.y);ctx.scale(-1,1);ctx.drawImage(picture,0,0,w,h);ctx.restore();}
 }
