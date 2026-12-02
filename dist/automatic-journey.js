@@ -28,6 +28,8 @@ export function declineRest(g){if(automaticDecision(g)!=='rest'||!canContinueDri
 export function declineMidnightRest(g){if(!g?.s)return false;normalizeFlow(g.s);g.s.journeyFlow.midnightDeclinedDay=dayIndex(g.s.minutes);return true;}
 export function automaticStep(g){const decision=automaticDecision(g);if(decision==='drive')return g.depart();if(decision==='finish'){g.finishEvent();return true;}if(decision==='resolveSearch'){g.resolveSearch();return true;}return false;}
 export function syncMessageContext(g,display){const s=g.s;if(!s)return;normalizeFlow(s);const c=s.current;
+ if(s.journeyFlow.lastStop===undefined){s.journeyFlow.lastStop=s.stop;s.journeyFlow.stopStartMsgId=0;}
+ else if(s.journeyFlow.lastStop!==s.stop){s.journeyFlow.lastStop=s.stop;s.journeyFlow.stopStartMsgId=Math.max(0,(s.messageSerial||0)-4);}
  if(c?.event){const key=[s.stop,c.instance,c.event.id,c.inside].join(':');if(s.journeyFlow.sceneKey!==key){s.journeyFlow.sceneKey=key;if(!c.rewardReceipt){
   // Page 1: Event title (top, yellow) + event text + optional author aside (green) ONLY.
   const aside=s.battle?'':authorAside(g,display);
@@ -45,7 +47,7 @@ export function syncMessageContext(g,display){const s=g.s;if(!s)return;normalize
    if(w)appendMessage(s,w.title,w.text,w.personId,'party');
   }
  }}}
- if(s.mode!=='driving'&&s.mode!=='prologue'&&s.notice&&s.journeyFlow.notice!==s.notice){s.journeyFlow.notice=s.notice;const cleanNotice=concealAttitudeLabels(s.notice),recent=s.messages.slice(-12),covered=recent.some(m=>m.text===s.notice||m.text===cleanNotice||m.text.startsWith(s.notice+'\n')||m.text.startsWith(cleanNotice+'\n'))||cleanNotice.split('\n').filter(Boolean).every(line=>recent.some(m=>m.text===line||m.text.includes(line)||`${m.title}：${m.text}`===line||m.title===line||(m.title&&line.startsWith(m.title+' · ')&&m.text.includes(line.slice(m.title.length+3)))));if(!covered){
+ if(s.mode!=='driving'&&s.mode!=='prologue'&&s.notice&&s.journeyFlow.notice!==s.notice){s.journeyFlow.notice=s.notice;const cleanNotice=concealAttitudeLabels(s.notice),minId=s.battle?(s.battle.startMsgId||0):(s.journeyFlow.stopStartMsgId||0),recent=s.battle&&s.battle.startMsgId==null?s.messages.slice(-6):s.messages.filter(m=>m.id>minId).slice(-10),covered=recent.some(m=>m.text===s.notice||m.text===cleanNotice||m.text.startsWith(s.notice+'\n')||m.text.startsWith(cleanNotice+'\n'))||cleanNotice.split('\n').filter(Boolean).every(line=>recent.some(m=>m.text===line||m.text.includes(line)||`${m.title}：${m.text}`===line||m.title===line||(m.title&&line.startsWith(m.title+' · ')&&m.text.includes(line.slice(m.title.length+3)))));if(!covered){
   const npcDisp=c?.npc?display(c.npc):'';
   if(npcDisp&&cleanNotice.startsWith(npcDisp)){
    const lines=cleanNotice.split('\n');

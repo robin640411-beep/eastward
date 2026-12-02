@@ -622,14 +622,16 @@ export function installDeepExploration(Game, { ITEMS, display, clone }) {
       if (this.roll(100) <= 35) {
         body += '\n' + DEEP_QUIPS[Math.abs((this.roll(DEEP_QUIPS.length) || 1) - 1) % DEEP_QUIPS.length];
       }
+      const evId = `deep2_${sk}_${this.s.serial}`;
+      const evTitle = `${placeTitle} · ${sc.title}`;
       this.s.current = {
         instance: ++this.s.serial,
         siteKind: sk,
         deepLayer: 2,
         place: c.place ? { ...c.place, inherited: true } : null,
         event: {
-          id: `deep2_${sk}_${this.s.serial}`,
-          title: `${placeTitle} · ${sc.title}`,
+          id: evId,
+          title: evTitle,
           text: body,
           siteKind: sk,
           options: opts,
@@ -640,6 +642,10 @@ export function installDeepExploration(Game, { ITEMS, display, clone }) {
         frame: 'building',
       };
       this.s.notice = body;
+      this.s.journeyFlow ??= {};
+      this.s.journeyFlow.sceneKey = [this.s.stop, this.s.current.instance, evId, true].join(':');
+      this.s.journeyFlow.notice = body;
+      appendMessage(this.s, evTitle, body, null, 'event');
       this.maybeAppendDeepWhisper();
       return true;
     }
@@ -653,7 +659,6 @@ export function installDeepExploration(Game, { ITEMS, display, clone }) {
         f.powerLit = false;
         f.coreExplored = false;
       }
-      this.maybeAppendDeepWhisper();
     }
     return ok;
   };
@@ -733,14 +738,16 @@ export function installDeepExploration(Game, { ITEMS, display, clone }) {
     if (this.roll(100) <= 40) {
       body += '\n' + DEEP_QUIPS[Math.abs((this.roll(DEEP_QUIPS.length) || 1) - 1) % DEEP_QUIPS.length];
     }
+    const evId = `deep3_${sk}_${this.s.serial}`;
+    const evTitle = `${placeTitle} · ${core.title}`;
     this.s.current = {
       instance: ++this.s.serial,
       siteKind: sk === 'standard' ? null : sk,
       deepLayer: 3,
       place: bFrame.parent?.place ? { ...bFrame.parent.place, inherited: true } : null,
       event: {
-        id: `deep3_${sk}_${this.s.serial}`,
-        title: `${placeTitle} · ${core.title}`,
+        id: evId,
+        title: evTitle,
         text: body,
         siteKind: sk === 'standard' ? undefined : sk,
         options: opts,
@@ -751,6 +758,10 @@ export function installDeepExploration(Game, { ITEMS, display, clone }) {
       frame: 'building',
     };
     this.s.notice = body;
+    this.s.journeyFlow ??= {};
+    this.s.journeyFlow.sceneKey = [this.s.stop, this.s.current.instance, evId, true].join(':');
+    this.s.journeyFlow.notice = body;
+    appendMessage(this.s, evTitle, body, null, 'event');
     this.maybeAppendDeepWhisper();
     return true;
   };
@@ -787,7 +798,6 @@ export function installDeepExploration(Game, { ITEMS, display, clone }) {
       if (hint) summary += '\n' + hint;
       this.log(c.event.title, summary);
       this.s.notice = summary;
-      appendMessage(this.s, c.event.title, summary, null, 'event');
       return true;
     }
     return origChoose.call(this, id);
