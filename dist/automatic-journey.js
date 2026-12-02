@@ -20,6 +20,8 @@ export function automaticDecision(g){const s=g.s;if(!s||s.journeyFlow?.encounter
  }
  const c=s.current;if(s.mode!=='event'||!c||c.resolved||c.finalGate||c.building||c.dialogue||c.service||s.offerVehicle||g.options().length)return 'wait';
  if(c.inside&&!c.explored)return 'wait';
+ const bFrame=s.frames?.at(-1);
+ if(bFrame?.kind==='building'&&((bFrame.depth||2)<3&&!bFrame.coreExplored))return 'wait';
  return s.strandedSearch?'resolveSearch':'finish';
 }
 export function declineRest(g){if(automaticDecision(g)!=='rest'||!canContinueDriving(g))return false;normalizeFlow(g.s);g.s.journeyFlow.declined=restKey(g);return true;}

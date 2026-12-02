@@ -13,6 +13,7 @@ import {installMorality,isSaint} from './morality-runtime.js';
 import {minutesForProgress,applyTimedRecovery,RECOVERY_RATES,DEFAULT_SLEEP_HOURS,dayIndex,sleepPreviewPercentages} from './time-system.js';
 import {CONSUMABLES,CONSUMABLE_IDS,starterConsumables} from './consumables-catalog.js';
 import {COMBAT_BOSS_NAMES} from './combat-art.js';
+import {installDeepExploration,siteDescriptor} from './deep-exploration.js';
 // 一路向東 — deterministic state machine. No network or AI in gameplay.
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export const clone=x=>JSON.parse(JSON.stringify(x));
@@ -190,7 +191,7 @@ export class Game{
  currentScene(){if(this.s.current?.inside&&!this.s.battle)return this.buildingScene(this.s.current.event);if(this.s.battle)return this.s.battle.mode==='vehicle'?'road':this.s.frames.at(-1)?.scene||'ruin';if(this.s.frames.at(-1)?.kind==='building')return this.s.frames.at(-1).scene;return 'road'}
  options(){const c=this.s.current;if(!c)return [];
  if(c.carePending)return this.alive().filter(p=>p.hp<p.maxHp).map(p=>({id:'care_'+p.id,label:p.name+' · 生命 '+p.hp+'/'+p.maxHp,requires:[],effects:[]}));
- if(c.building)return [{id:'enter',label:'下車進入建築',requires:[],effects:[]},{id:'pass',label:'留在車上，略過此處',requires:[],effects:[]}];return c.event.options||[]}
+ if(c.building)return [{id:'enter',label:siteDescriptor(this.s).enterButton,requires:[],effects:[]},{id:'pass',label:'留在車上，略過此處',requires:[],effects:[]}];return c.event.options||[]}
  choose(id){if(this.s.mode!=='event')return false;const c=this.s.current;if(c.resolved)return false;
  if(id==='reward_specialist'&&!c.building&&c.event.options?.length){
   const p=this.rewardSpecialist();return !!p&&this.selectActor(p.id)&&this.traitAction(c.event.reward_alternative);
@@ -374,3 +375,4 @@ installAutomaticJourney(Game,{display});
 installVehicles(Game);
 installOrigins(Game);
 installMorality(Game,{ITEMS,clamp,display,clone});
+installDeepExploration(Game,{ITEMS,display,clone});

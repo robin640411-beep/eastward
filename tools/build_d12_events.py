@@ -289,25 +289,25 @@ CATEGORIES = [
                 ],
             },
             {
-                "artRef": "road_033", "building": False, "npc": False, "polarity": "good",
+                "artRef": "road_033", "building": True, "siteKind": "sunken_subway", "placeSuffix": "地鐵入口", "npc": False, "polarity": "good",
                 "places": ["翻覆", "生鏽", "彈孔", "半埋", "傾斜", "漆黑", "掉漆", "脫節", "斷軸", "封條"],
-                "noun": "貨櫃殘骸",
-                "intro": "路旁躺著一只{place}貨櫃殘骸，門鎖已經斷了一半，裡頭散落著防震泡棉與印有模糊編號的塑膠箱。",
+                "noun": "舊地鐵站口",
+                "intro": "路旁露出一座{place}舊地鐵站口，往下延伸的階梯吹上來陣陣陰涼微風，售票大廳裡散落著十年前沒帶走的行李箱。",
                 "options": lambda p: [
-                    opt("loot", "鑽進去清點物資", [{"op": "oracle", "table": "supplies"}], "{party}撥開泡棉，把還能帶走的物資全部收進後車廂。"),
-                    opt("gear", "翻找深處的金屬工具箱", [check_eff("speed", 50, [{"op": "oracle", "table": "equipment"}], [{"op": "resource", "key": "scrap", "amount": 2}])], "{party}費力把沉重的工具箱拖了出來。"),
-                    opt("leave", "擔心是陷阱，略過", [], "{party}保持警惕，沒有靠近貨櫃。"),
+                    opt("loot", "在售票大廳清點遺留物資", [{"op": "oracle", "table": "supplies"}], "{party}撥開灰塵，把還能帶走的物資全部收進背包。"),
+                    opt("gear", "撬開站務室的金屬工具櫃", [check_eff("speed", 50, [{"op": "oracle", "table": "equipment"}], [{"op": "resource", "key": "scrap", "amount": 2}])], "{party}費力打開沉重的站務鐵櫃。"),
+                    opt("leave", "地下太安靜了，先退回地面", [], "{party}記下入口位置，沒有貿然亂碰。"),
                 ],
             },
             {
-                "artRef": "road_025", "building": False, "npc": False, "polarity": "neutral",
+                "artRef": "road_025", "building": True, "siteKind": "fallout_bunker", "placeSuffix": "軍用掩體", "npc": False, "polarity": "neutral",
                 "places": ["偽裝網", "砂袋", "鐵門", "地下", "前線", "彈藥", "通訊", "雷達", "野戰", "裝甲"],
                 "noun": "軍用庫房",
-                "intro": "{place}軍用庫房的防爆門斜斜卡死在門框上，裡頭漆黑一片，但牆上的軍規編號暗示裡面可能還留著好東西。",
+                "intro": "{place}軍用庫房的圓形防爆門斜斜卡死在門框上，裡頭幽暗深邃，牆上的軍規編號暗示底下還有更深的儲藏區。",
                 "options": lambda p: [
-                    opt("raid", "硬闖進去搜索軍用裝備", [check_eff("defense", 55, [{"op": "oracle", "table": "equipment"}, {"op": "resource", "key": "scrap", "amount": 2}], [{"op": "damage", "target": "party", "amount": 4}, {"op": "resource", "key": "scrap", "amount": 1}])], "{party}小心避開絆線，伸手摸進漆黑的庫房。"),
-                    opt("quick", "只拿門口散落的物資", [{"op": "resource", "key": "fuel", "amount": 3}], "{party}在入口處拎走幾桶軍用油罐便迅速撤退。"),
-                    opt("leave", "軍用設施太危險，離開", [], "{party}不想踩到舊地雷，直接開走。"),
+                    opt("raid", "小心避開絆線搜索外層裝備架", [check_eff("defense", 55, [{"op": "oracle", "table": "equipment"}, {"op": "resource", "key": "scrap", "amount": 2}], [{"op": "damage", "target": "party", "amount": 3}, {"op": "resource", "key": "scrap", "amount": 1}])], "{party}打亮手電筒摸索外層軍械架。"),
+                    opt("quick", "拎走入口處整齊堆放的備用油桶", [{"op": "resource", "key": "fuel", "amount": 3}], "{party}在入口處搬走幾桶軍用油罐。"),
+                    opt("leave", "暫不亂動外層機關", [], "{party}先觀察四周動靜，決定下一步。"),
                 ],
             },
             {
@@ -332,13 +332,13 @@ CATEGORIES = [
                 ],
             },
             {
-                "artRef": "road_024", "building": False, "npc": False, "polarity": "neutral",
+                "artRef": "road_024", "building": True, "siteKind": "fallout_bunker", "placeSuffix": "避難掩體", "npc": False, "polarity": "neutral",
                 "places": ["防空", "民防", "山壁", "地窖", "捷運", "地下室", "水閘", "混凝土", "鐵蓋", "通風井"],
                 "noun": "封閉避難所",
-                "intro": "{place}封閉避難所的厚重鐵門上噴著「已撤離」的白漆，但通風口裡飄出一股乾燥的機油與藥水氣味。",
+                "intro": "{place}封閉避難所的厚重齒輪鐵門裂開一道縫，通風口飄出乾燥的機油與陳年罐頭氣味，底下似乎還連通著多層掩體。",
                 "options": lambda p: [
-                    opt("enter", "撬開側門進去探查", [check_eff("psyche", 50, [{"op": "oracle", "table": "equipment"}, {"op": "resource", "key": "medicine", "amount": 1}], [{"op": "combat", "mode": "character"}])], "{party}打著手電筒走進陰暗的避難所通道。"),
-                    opt("leave", "別驚動裡頭的東西，離開", [], "{party}關掉手電筒，退回車上。"),
+                    opt("enter_loot", "搜查玄關儲物櫃的醫藥與裝備", [check_eff("psyche", 48, [{"op": "oracle", "table": "equipment"}, {"op": "resource", "key": "medicine", "amount": 1}], [{"op": "resource", "key": "scrap", "amount": 2}])], "{party}打著手電筒檢視避難所入口處的鐵櫃。"),
+                    opt("leave", "不急著翻動入口，觀察深處通道", [], "{party}用手電筒照向往下延伸的長階梯。"),
                 ],
             },
             {
@@ -510,43 +510,47 @@ CATEGORIES = [
                 ],
             },
             {
-                "artRef": "road_082", "building": False, "npc": False, "polarity": "bad",
-                "places": ["腐爛公路", "潮濕涵洞", "倒塌溫室", "廢醫院外", "濕地邊緣", "陰暗林道", "積水隧道", "舊公園", "生苔牆角", "泥沼旁"],
-                "noun": "菌絲孢子巢",
-                "intro": "{place}佈滿脈動著的暗綠色菌絲囊腫，空氣中漂浮著嗆鼻的螢光孢子，幾隻被寄生的身影正僵硬地轉過頭來！",
+                "artRef": "road_080", "building": True, "siteKind": "crashed_ark", "placeSuffix": "墜毀母艦", "npc": False, "polarity": "neutral",
+                "places": ["焦土坑", "斷崖邊", "鹽湖底", "沙丘脊", "乾河床", "舊跑道", "裂谷口", "松林間", "高架旁", "隕石坡"],
+                "noun": "墜毀外星母艦",
+                "intro": "一艘龐大的流線型外星宇宙飛船斜插在{place}，紫黑色的生物合金艦體裂開一道散發幽藍冷霧的氣密艙門，裡頭隱約傳來低沉的脈動聲。",
                 "options": lambda p: [
-                    opt("burn", "衝過去清剿孢子威脅", [{"op": "combat", "mode": "character"}], "{party}掩住口鼻，準備清出一條生路！"),
-                    opt("detour", "緊閉車窗繞道避開毒霧（耗油 2）", [{"op": "travel_cost", "fuel": 2}], "{party}立刻關閉外循環空調，耗油繞過整片孢子區。", [{"resource": "fuel", "minimum": 2}]),
+                    opt("salvage_hull", "在外層氣密艙拆解異星合金與能源液", [{"op": "resource", "key": "scrap", "amount": 3}, {"op": "resource", "key": "fuel", "amount": 2}], f"{{party}}踏入{p}外星飛船冰冷的外艙，拆下幾塊閃爍微光的異星金屬板。"),
+                    opt("scan_console", "觸碰外艙懸浮的全息星圖台", [check_eff("psyche", 48, [{"op": "reveal_history"}, {"op": "heal", "target": "party", "amount": 3}], [{"op": "stamina_cost", "amount": 1}])], "{party}注視著空氣中緩緩旋轉的陌生星系投影。"),
+                    opt("hold", "保持警戒，觀察通往艦體深處的肋骨長廊", [], "{party}握緊手電筒，聽見飛船更深處傳來規律的機械呼吸聲。"),
                 ],
             },
             {
-                "artRef": "road_083", "building": False, "npc": False, "polarity": "bad",
+                "artRef": "road_082", "building": True, "siteKind": "bio_spire", "placeSuffix": "孵化穹頂", "npc": False, "polarity": "neutral",
+                "places": ["螢光沼", "迷霧坡", "濕地心", "紅土台", "舊農場", "溫室群", "溪谷底", "苔原邊", "林間地", "岩窟口"],
+                "noun": "外星生態穹頂",
+                "intro": "{place}聳立著一座由半透明六角晶殼與發光菌脈交織而成的外星生態建築，感應膜門隨著{party}靠近而無聲滑開，透出奇異的果香與溫熱水霧。",
+                "options": lambda p: [
+                    opt("harvest_nectar", "採集外層培養槽的無害螢光凝露", [{"op": "resource", "key": "medicine", "amount": 2}], "{party}小心裝起幾管散發清涼香氣的異星活性凝露，正好能當急救藥用。"),
+                    opt("study_flora", "觀察艙壁上會隨呼吸明滅的外星植株", [{"op": "reveal_history"}, {"op": "world_minutes", "amount": 15}], "{party}發現這些外星植物正在緩慢過濾土壤裡的重金屬污染。"),
+                    opt("step_back", "不隨便觸碰外層培養皿，打量深處通道", [], "{party}繞開垂落的發光藤蔓，看向通往主培育室的拱門。"),
+                ],
+            },
+            {
+                "artRef": "road_083", "building": True, "siteKind": "alien_citadel", "placeSuffix": "黑曜尖塔", "npc": False, "polarity": "neutral",
                 "places": ["結晶岩壁", "紫晶坑", "礦場外", "隕石溝", "電弧谷", "石英灘", "反光路", "廢變電所", "裂谷底", "碎晶坡"],
-                "noun": "晶體哨兵",
-                "intro": "{place}矗立著一具由外星晶礦構成的沉重輪廓，在引擎震動傳過去的瞬間，它胸口的冷藍核心驟然亮起！",
+                "noun": "異星黑曜尖塔",
+                "intro": "{place}拔地而起一座不對稱的黑曜石幾何外星建築，塔頂懸浮著緩緩自轉的金色稜鏡，底部的藍色光幕門居然沒有上鎖！",
                 "options": lambda p: [
-                    opt("fight", "摧毀這具異星守護者", [{"op": "combat", "mode": "character"}], "晶體發出玻璃摩擦般的尖嘯，{party}立刻進入戰鬥！"),
-                    opt("escape", "趁它剛啟動迅速撤離", [{"op": "attempt_escape", "mode": "character"}], "{party}不想跟一塊會走路的礦石硬碰硬，趕緊踩油門撤退。"),
+                    opt("attune", "走進前廳感應懸浮符文柱", [check_eff("psyche", 50, [{"op": "oracle", "table": "equipment"}], [{"op": "resource", "key": "scrap", "amount": 2}])], "{party}踏上冰冷如鏡面的黑曜地板，符文柱隨即浮現一格開啟的儲藏槽。"),
+                    opt("chip_crystal", "拾取散落在前廳角落的能量晶屑", [{"op": "resource", "key": "scrap", "amount": 3}], "{party}撿起幾枚沉甸甸的高純度異星晶屑。"),
+                    opt("watch", "靜靜佇立，查看通往尖塔中樞的升降光梯", [], "{party}仰望無盡延伸向上的幾何天井。"),
                 ],
             },
             {
-                "artRef": "road_084", "building": False, "npc": False, "polarity": "bad",
-                "places": ["高架殘段", "軍管邊界", "訊號塔下", "舊機場", "星門遺跡", "軌道殘骸", "封鎖線", "工業港", "發電廠外", "荒漠哨站"],
-                "noun": "外星先遣小隊",
-                "intro": "{place}正有一支全副武裝的外星先遣巡邏隊行軍經過，他們的脈衝步槍微微泛著藍光，空氣裡瀰漫著臭氧味！",
+                "artRef": "road_080", "building": True, "siteKind": "crashed_ark", "placeSuffix": "異星科學艦", "npc": False, "polarity": "good",
+                "places": ["銀翼", "雙環", "碟形", "折翼", "靜默", "霜覆", "藤纏", "半沉", "傾斜", "孤立"],
+                "noun": "迫降外星科學船",
+                "intro": "公路旁靜靜停駐著一艘早已熄火的{place}迫降外星科學船，沒有任何武裝砲塔，敞開的登艦斜坡上散落著奇異的觀測儀器與標本匣。",
                 "options": lambda p: [
-                    opt("fight", "先發制人伏擊巡邏隊", [{"op": "combat", "mode": "character"}], "{party}搶在對方列陣前率先發動攻擊！"),
-                    opt("stealth", "關燈熄火靜靜等他們走遠", [check_eff("psyche", 55, [{"op": "world_minutes", "amount": 30}], [{"op": "combat", "mode": "character"}])], "{party}把車躲進殘垣陰影裡，連大氣都不敢喘一口。"),
-                ],
-            },
-            {
-                "artRef": "road_085", "building": False, "npc": False, "polarity": "bad",
-                "places": ["路邊機堡", "橋頭柱", "牆角支架", "舊哨亭", "鐵塔基座", "大門兩側", "高台", "廢車頂", "隧道頂", "檢疫口"],
-                "noun": "失控自動機槍塔",
-                "intro": "{place}架設的舊時代自動機槍塔突然轉動砲管，紅外線感應器發出「嗶嗶」急促警報，槍口正慢慢對準車頭！",
-                "options": lambda p: [
-                    opt("destroy", "打爆這座失控機槍塔", [{"op": "combat", "mode": "character", "enemy_category": "machine"}], "{party}立刻翻滾找掩護，瞄準機槍塔的感應核心反擊！"),
-                    opt("hack", "趁掃描空檔切斷電源線", [check_eff("psyche", 58, [{"op": "resource", "key": "scrap", "amount": 3}], [{"op": "damage", "target": "vehicle", "amount": 5}])], "{party}抓準砲塔轉向的瞬間衝向配電箱。"),
+                    opt("loot_lab", "清點外層標本艙裡的異星器材", [{"op": "oracle", "table": "supplies"}, {"op": "resource", "key": "scrap", "amount": 2}], "{party}在無塵工作台上找到一批仍能轉換使用的能源包與精密材料。"),
+                    opt("logbook", "翻看外星學者留下的地球觀測圖譜", [{"op": "reveal_history"}], "全息投影裡竟然密密麻麻畫著地球各種貓狗與路邊野花的解剖素描。"),
+                    opt("look_inward", "跨過斜坡，望向更深處的主實驗艙", [], "{party}調整手電筒焦距，船艙深處似乎還有未斷電的休眠區。"),
                 ],
             },
             {
@@ -864,33 +868,34 @@ CATEGORIES = [
                 ],
             },
             {
-                "artRef": "road_029", "building": False, "npc": False, "polarity": "good",
+                "artRef": "road_029", "building": True, "siteKind": "sunken_subway", "placeSuffix": "地下車站", "npc": False, "polarity": "good",
                 "places": ["火車站", "客運總站", "港口碼頭", "航空站", "地鐵口", "體育館", "展覽館", "市政廳", "舊郵局", "大劇院"],
-                "noun": "撤離公告欄",
-                "intro": "{place}外的撤離公告欄仍釘著發黃的疏散路線圖與軍管通告，紅筆畫出的箭頭一路指向遙遠的東方。",
+                "noun": "地下共構車站",
+                "intro": "{place}旁的地下共構車站入口仍釘著發黃的疏散路線圖，往下的電扶梯早已停擺，月台深處似乎還停著當年沒開出的末班列車。",
                 "options": lambda p: [
-                    opt("study", "抄錄地圖上的歷史註記", [{"op": "reveal_history"}], "{party}從泛黃通告裡讀出了當年撤離行動失敗的真正原因。"),
-                    opt("leave", "看過一眼便上路", [], "{party}記下方向，繼續沿公路東行。"),
+                    opt("study", "在大廳抄錄疏散地圖與歷史紀錄", [{"op": "reveal_history"}], "{party}從泛黃通告裡讀出了當年撤離行動失敗的真正原因。"),
+                    opt("vending", "撬開候車廳還沒被搬空的儲物櫃", [{"op": "oracle", "table": "supplies"}], "{party}在站廳角落的鐵櫃裡翻出實用的旅途補給。"),
+                    opt("peer_down", "站在電扶梯口望向漆黑的地下月台", [], "{party}聽見地下鐵軌深處傳來滴水迴音。"),
                 ],
             },
             {
-                "artRef": "road_028", "building": False, "npc": False, "polarity": "neutral",
+                "artRef": "road_028", "building": True, "siteKind": "observatory", "placeSuffix": "天文台", "npc": False, "polarity": "good",
                 "places": ["傾倒", "破敗", "生鏽", "焦黑", "長滿藤蔓", "半埋沙中", "反光", "彈孔累累", "歪斜", "蒙塵"],
-                "noun": "舊時代廣告牌",
-                "intro": "一塊巨大的{place}舊時代廣告牌立在荒原上，微笑的模特兒正舉著早就不復存在的汽水，下方有人用紅漆寫了段長長的控訴。",
+                "noun": "荒原天文觀測站",
+                "intro": "山坡路旁立著一座{place}荒原天文觀測站，裂開的白色圓頂與巨大無線電碟型天線仍固執地對準東方星空，裡面的星象儀似乎還能轉動。",
                 "options": lambda p: [
-                    opt("read", "停下來讀完紅漆留言", [{"op": "reveal_history"}], "那段字跡揭露了外星佔領初期某座城市反抗軍的最後去向。"),
-                    opt("salvage", "拆下支架上的鋼索與螺絲", [{"op": "resource", "key": "scrap", "amount": 2}], "{party}順手拆走幾根結實的鋼索。"),
+                    opt("read", "查閱觀測室留下的十年前降臨星圖", [{"op": "reveal_history"}], "星圖紅筆圈出了外星母艦當年進入大氣層的第一道軌道。"),
+                    opt("salvage", "拆下望遠鏡轉軸的精密齒輪", [{"op": "resource", "key": "scrap", "amount": 3}], "{party}順手拆下一批高精度的黃銅齒輪與透鏡。"),
                 ],
             },
             {
-                "artRef": "road_026", "building": False, "npc": False, "polarity": "good",
+                "artRef": "road_026", "building": True, "siteKind": "fallout_bunker", "placeSuffix": "地下檔案庫", "npc": False, "polarity": "good",
                 "places": ["廢棄警局", "消防分隊", "氣象局", "水利署", "電力公司", "海關大樓", "大學檔案室", "報社印刷廠", "醫院病歷室", "研究分站"],
-                "noun": "殘存檔案櫃",
-                "intro": "{place}坍塌的外牆旁露出一排防潮鐵櫃，散落的文件夾裡夾著關於外星物種與變異現象的早期調查報告。",
+                "noun": "地下防潮檔案庫",
+                "intro": "{place}地基下方藏著一座加固地下防潮檔案庫，半開的厚鋼門內整齊排列著鐵櫃，夾著外星物種與變異現象的早期機密報告。",
                 "options": lambda p: [
-                    opt("read", "翻閱早期調查報告", [{"op": "reveal_history"}], "{party}讀到了當年科學家在淪陷前夜留下的珍貴紀錄。"),
-                    opt("search", "翻找櫃子底層的應急裝備", [{"op": "oracle", "table": "equipment"}], "{party}在鐵櫃最下層摸到一件還沒拆封的舊世界裝備！"),
+                    opt("read", "翻閱外層鐵櫃的早期調查報告", [{"op": "reveal_history"}], "{party}讀到了當年科學家在淪陷前夜留下的珍貴紀錄。"),
+                    opt("search", "翻找值班室的應急裝備箱", [{"op": "oracle", "table": "equipment"}], "{party}在鐵櫃最下層摸到一件還沒拆封的舊世界裝備！"),
                 ],
             },
             {
@@ -922,13 +927,13 @@ CATEGORIES = [
         "desc": "發光巨石、海市蜃樓、時間錯位、神秘訊號與激發心靈潛能的詭異奇景。",
         "archetypes": [
             {
-                "artRef": "road_083", "building": False, "npc": False, "polarity": "neutral",
+                "artRef": "road_083", "building": True, "siteKind": "alien_citadel", "placeSuffix": "方尖聖殿", "npc": False, "polarity": "neutral",
                 "places": ["黑曜", "浮空", "低鳴", "六角", "藍紋", "琥珀", "雙生", "裂縫", "冰冷", "發光"],
-                "noun": "異星方尖碑",
-                "intro": "公路旁無端矗立著一根{place}異星方尖碑，表面流淌著像水銀般的符號，靠近時太陽穴隱隱傳來共振！",
+                "noun": "異星方尖聖殿",
+                "intro": "公路旁無端矗立著一座{place}異星方尖聖殿，黑曜石拱門表面流淌著像水銀般的符號，踏進去時太陽穴隱隱傳來神祕共振！",
                 "options": lambda p: [
-                    opt("touch", "伸手感應方尖碑的能量波動", [check_eff("psyche", 52, [{"op": "heal", "target": "party", "amount": 5}, {"op": "reveal_history"}], [{"op": "damage", "target": "actor", "amount": 3}])], "{party}屏息將掌心貼近發光的碑面。"),
-                    opt("leave", "這東西太邪門，踩油門快走", [], "{party}不想跟外星石碑談戀愛，立刻加速離開。"),
+                    opt("touch", "伸手感應聖殿前廳的共鳴碑面", [check_eff("psyche", 50, [{"op": "heal", "target": "party", "amount": 5}, {"op": "reveal_history"}], [{"op": "stamina_cost", "amount": 1}])], "{party}屏息將掌心貼近發光的碑面，腦海閃過異星文明的片段。"),
+                    opt("leave", "不在前廳亂摸，打量通往地底祭壇的階梯", [], "{party}收起手，聽見地底深處傳來風鈴般的晶體共鳴。"),
                 ],
             },
             {
@@ -982,33 +987,33 @@ CATEGORIES = [
                 ],
             },
             {
-                "artRef": "road_024", "building": False, "npc": False, "polarity": "neutral",
-                "places": ["半透明身影", "戰前派對", "無聲餐館", "舊日車站", "光影孩童", "幽藍車燈", "殘影商隊", "雨中撐傘人", "空蕩舞廳", "老式電車"],
-                "noun": "殘影重播",
-                "intro": "公路旁的廢墟裡突然浮現出十年前的{place}全息殘影，像壞掉的投影機般無聲重播著災變前最後的日常。",
+                "artRef": "road_024", "building": True, "siteKind": "amusement_ruin", "placeSuffix": "封存樂園", "npc": False, "polarity": "neutral",
+                "places": ["半透明身影", "戰前派對", "旋轉木馬", "舊日車站", "光影摩天輪", "幽藍碰碰車", "鏡宮走廊", "雨中售票亭", "空蕩舞廳", "老式雲霄飛車"],
+                "noun": "琥珀封存遊樂園",
+                "intro": "公路旁出現一座半邊被巨型發光紫水晶包裹的{place}遊樂園遺跡，水晶內部偶爾浮現十年前遊客歡笑的全息殘影，既綺麗又荒涼。",
                 "options": lambda p: [
-                    opt("watch", "仔細觀察殘影藏著的線索", [{"op": "reveal_history"}], "殘影消散前，{party}看清了背景裡隱藏的一段關鍵真相。"),
-                    opt("search", "順著殘影指的方向翻找遺物", [{"op": "resource", "key": "scrap", "amount": 2}], "{party}在殘影消失的角落翻出了幾件保存完好的舊物。"),
+                    opt("watch", "走進園區觀察水晶折射出的往日殘影", [{"op": "reveal_history"}], "殘影消散前，{party}看清了災變當天人們留下的線索。"),
+                    opt("search", "在紀念品店櫃檯翻找遺留物", [{"op": "resource", "key": "scrap", "amount": 3}], "{party}在蒙塵的櫃檯裡翻出了幾件完好的金屬紀念品與零件。"),
                 ],
             },
             {
-                "artRef": "road_082", "building": False, "npc": False, "polarity": "neutral",
+                "artRef": "road_082", "building": True, "siteKind": "bio_spire", "placeSuffix": "異星植物館", "npc": False, "polarity": "neutral",
                 "places": ["發光蒲公英", "玻璃花海", "銀葉灌木", "會呼吸的苔蘚", "夜光蘑菇圈", "懸浮種子", "金屬紋藤蔓", "星點水草", "鳴響蘆葦", "晶化樹林"],
-                "noun": "異變植物園",
-                "intro": "公路兩旁長滿了地球原本絕不存在的{place}，在風裡發出風鈴般清脆的響聲，既美麗又透著說不出的詭異。",
+                "noun": "異星溫室植物館",
+                "intro": "一座被外星生態穹頂改建的溫室裡長滿了地球絕不存在的{place}，在微風裡發出風鈴般清脆的響聲，深處還連著地底根系腔室。",
                 "options": lambda p: [
-                    opt("sample", "採集無害汁液製成急救藥", [check_eff("psyche", 48, [{"op": "resource", "key": "medicine", "amount": 2}], [{"op": "damage", "target": "actor", "amount": 2}])], "{party}小心翼翼辨別無毒植株並採集汁液。"),
-                    opt("leave", "遠觀就好，別亂碰外星植物", [], "{party}緊閉車窗駛離這片奇異花海。"),
+                    opt("sample", "採集外層溫室的無害汁液製成急救藥", [check_eff("psyche", 46, [{"op": "resource", "key": "medicine", "amount": 2}], [{"op": "resource", "key": "scrap", "amount": 1}])], "{party}小心翼翼辨別無毒植株並採集汁液。"),
+                    opt("leave", "不摘外層花葉，查看溫室深處通道", [], "{party}撥開垂落的銀色葉片，望向溫室後方。"),
                 ],
             },
             {
-                "artRef": "road_062", "building": False, "npc": False, "polarity": "neutral",
+                "artRef": "road_062", "building": True, "siteKind": "warp_relay", "placeSuffix": "星軌信標殿", "npc": False, "polarity": "neutral",
                 "places": ["高壓鐵塔", "廢變電站", "磁力隕石", "藍弧球體", "金屬風鈴陣", "發光線圈", "雷擊樹樁", "異星中繼站", "舊雷達碟", "磁暴裂縫"],
-                "noun": "磁場奇點",
-                "intro": "{place}正發出低沉的電磁嗡鳴，車上所有金屬鑰匙和工具都微微顫動，連車燈亮度都變得忽明忽暗。",
+                "noun": "星軌傳送信標殿",
+                "intro": "{place}原址被改造成了一座雙叉巨環狀的外星傳送信標殿，中央泛著紫青色的空間漣漪，走進基座大廳時連隨身鑰匙都輕輕漂浮起來！",
                 "options": lambda p: [
-                    opt("charge", "利用磁場替車輛與設備充能", [check_eff("defense", 50, [{"op": "heal", "target": "vehicle", "amount": 4}, {"op": "resource", "key": "scrap", "amount": 2}], [{"op": "damage", "target": "vehicle", "amount": 3}])], "{party}抓準磁脈衝間隙調校線路。"),
-                    opt("pass", "迅速駛離干擾範圍", [], "{party}猛踩油門衝出磁場圈，儀表板立刻恢復正常。"),
+                    opt("charge", "利用信標外溢的諧振場替車輛與設備充能", [check_eff("defense", 48, [{"op": "heal", "target": "vehicle", "amount": 5}, {"op": "resource", "key": "scrap", "amount": 2}], [{"op": "resource", "key": "scrap", "amount": 2}])], "{party}抓準諧振脈衝替電瓶與設備補足能量。"),
+                    opt("pass", "繞開外層電弧，打量地底控制室階梯", [], "{party}看著延伸向地底信標核心的發光石階。"),
                 ],
             },
             {
@@ -1307,12 +1312,12 @@ CATEGORIES = [
                 ],
             },
             {
-                "artRef": "road_013", "building": False, "npc": False, "polarity": "good",
+                "artRef": "road_013", "building": True, "siteKind": "crashed_ark", "placeSuffix": "外星補給艙", "npc": False, "polarity": "good",
                 "places": ["軍用保險箱", "密封裝備盒", "墜落補給艙", "戰術旅行袋", "舊保全運鈔車", "獵人藏寶洞", "工坊樣品箱", "實驗室試作櫃", "傭兵遺留箱", "探險隊背囊"],
-                "noun": "意外裝備寶庫",
-                "intro": "路旁不起眼的岩縫裡藏著一只{place}，鎖扣早已鬆開，裡面靜靜躺著一件幾乎全新的精良裝備！",
+                "noun": "休眠外星補給艦",
+                "intro": "路旁土丘裡嵌著一艘外殼完好的{place}造型異星補給艦，艙門感應到活體訊號後竟發出悅耳和弦音自動開啟，裡頭整齊存放著高階物資！",
                 "options": lambda p: [
-                    opt("take", "毫不客氣收下這份大禮", [{"op": "oracle", "table": "equipment"}], "{party}擦去裝備上的灰塵，今天運氣簡直好得不像話！"),
+                    opt("take", "收下前艙陳列的精良裝備", [{"op": "oracle", "table": "equipment"}], "{party}從反重力托盤上取下一件保存如新的裝備，運氣好得不像話！"),
                 ],
             },
             {
@@ -1401,6 +1406,8 @@ def build():
                 }
                 if arch.get("placeSuffix"):
                     ev["placeSuffix"] = arch["placeSuffix"]
+                if arch.get("siteKind"):
+                    ev["siteKind"] = arch["siteKind"]
                 events.append(ev)
                 d100 += 1
                 total += 1

@@ -18,6 +18,7 @@ import {biomeAt,tripPose,enemyLayout,lightingAt,mixHex,ease,clamp01} from './jou
 import {lightingMood,sunShadowVector,drawCastShadow,drawRoadDepthAndWetness,drawAtmosphereGrade,drawRoadsideEmissions,drawEncounterEmissions,drawPlayerVehicleLights} from './lighting-effects.js';
 import {enemyCombatMotion,stageCameraShake} from './combat-motion.js';
 import {ALIEN_CRAFT_CATALOG} from './dual-combat.js';
+import {siteExteriorImage,siteInteriorImage,currentExplorationDepth,siteDescriptor} from './deep-exploration.js';
 const W=384,H=240,images=new Map();let imageRevision=0;let reduced=reducedMotion(),stormStrength=0,stormStarted=0,stormKey='',currentMood=null,currentShadow=null;
 let canvas,ctx,state,assets,encounters,lastFrame=0,lastTime=0,clock=0,roadTravel=0,eventAt=0,key='',actionAt=-10,feedback=[],actionKind='',travelAt=0,tripDuration=12000,speed=1,viewZoom=.84,viewCarX=24,displayMinute=-1,selectedTarget=null,lightMinute=null,beat=null,beatAt=0,playback=false;
 let encounterCue=null,cueKey=null,cueStartedAt=0,cueAnchor=null;
@@ -120,23 +121,58 @@ const roomForEvent={
  stall:'shop',market:'shop',shop:'shop',nest:'nest',eggs:'nest',spores:'nest',pit:'ruin',rocks:'ruin'
 };
 function room(top=0,height=H){
+ const customIntPath=siteInteriorImage(state);
+ const customSheet=customIntPath&&img(customIntPath);
  const ev=state.current?.event,eventKind=(encounters[ev?.id]||(ev?.artRef&&encounters[ev.artRef]))?.kind;
  const frameKind=state.frames?.at(-1)?.scene;
  const kind=roomForEvent[eventKind]||roomForEvent[frameKind]||frameKind;
  const scene=assets.interiors[kind]?kind:'warehouse';
- const a=assets.interiors[scene],sheet=img(a.image);
+ const a=assets.interiors[scene],sheet=customSheet||img(a.image);
  if(sheet){
-  const [sx,sy,sw,sh]=a.rect,scale=W/sw,h=sh*scale,y=top+Math.round((height-h)*.55);
+  const [sx,sy,sw,sh]=customSheet?[0,0,256,160]:a.rect,scale=W/sw,h=sh*scale,y=top+Math.round((height-h)*.55);
   // Extra portrait height continues the ceiling and floor, keeping doors and desks in frame.
   if(y>top)ctx.drawImage(sheet,sx,sy,sw,1,0,top,W,y-top);
   const floor=y+h;
   if(floor<top+height)ctx.drawImage(sheet,sx,sy+sh-1,sw,1,0,floor,W,top+height-floor);
   ctx.drawImage(sheet,sx,sy,sw,sh,0,y,W,h);
-  // Subtle indoor 3D ceiling shadow & warm overhead lamp pool
+
+  // Dynamic 3-layer exploration depth darkness, flashlight cone & power-restored lighting!
+  const depth=currentExplorationDepth(state);
+  const bFrame=state.frames?.at(-1);
+  const powerLit=!!(bFrame?.kind==='building'&&bFrame.powerLit);
+  const site=siteDescriptor(state);
   ctx.save();
-  const rg=ctx.createLinearGradient(0,top,0,top+height);
-  rg.addColorStop(0,'rgba(8,14,22,0.42)');rg.addColorStop(0.28,'rgba(255,232,182,0.06)');rg.addColorStop(0.78,'rgba(12,20,28,0.05)');rg.addColorStop(1,'rgba(6,11,18,0.45)');
-  ctx.fillStyle=rg;ctx.fillRect(0,top,W,height);
+  if(powerLit){
+   // Power restored! Bright cyan bio-lights in alien ships or warm ceiling lamps in bunkers/buildings
+   const glowCol=site.alien?'rgba(108,242,255,0.16)':'rgba(255,226,162,0.16)';
+   const rg=ctx.createLinearGradient(0,top,0,top+height);
+   rg.addColorStop(0,'rgba(12,20,30,0.16)');rg.addColorStop(0.32,glowCol);rg.addColorStop(1,'rgba(8,14,22,0.22)');
+   ctx.fillStyle=rg;ctx.fillRect(0,top,W,height);
+   for(const lx of [84,192,300]){
+    ctx.globalAlpha=.24;
+    rect(lx-22,top+16,44,4,site.alien?'#8bf4ff':'#ffe7a8');
+   }
+  }else if(depth>=2){
+   const darkAlpha=depth>=3?0.52:0.38;
+   ctx.fillStyle=`rgba(6,10,20,${darkAlpha})`;
+   ctx.fillRect(0,top,W,height);
+   // Warm 16-bit handheld flashlight beam sweeping subtly from explorer across the dark chamber
+   const sway=reduced?0:Math.sin(clock*1.9)*8;
+   ctx.globalAlpha=.19;
+   poly([[64,166],[316,96+sway],[344,186+sway],[64,174]],site.alien?'#b8f6ff':'#ffe8ad');
+   ctx.globalAlpha=.11;
+   poly([[64,168],[254,120+sway],[272,174+sway]],'#fff8df');
+   // Drifting dust / alien spore motes caught inside flashlight beam
+   ctx.globalAlpha=.65;
+   for(let i=0;i<9;i++){
+    const mx=96+((i*31+Math.floor(clock*12))%210),my=118+((i*19+Math.floor(Math.sin(clock+i)*8))%54);
+    rect(mx,my,2,2,site.alien?(i%2?'#8ef4ff':'#df9eff'):'#f5e4b8');
+   }
+  }else{
+   const rg=ctx.createLinearGradient(0,top,0,top+height);
+   rg.addColorStop(0,'rgba(8,14,22,0.42)');rg.addColorStop(0.28,'rgba(255,232,182,0.06)');rg.addColorStop(0.78,'rgba(12,20,28,0.05)');rg.addColorStop(1,'rgba(6,11,18,0.45)');
+   ctx.fillStyle=rg;ctx.fillRect(0,top,W,height);
+  }
   ctx.restore();
  }else rect(0,top,W,height,'#2b3b49');
 }
@@ -558,7 +594,7 @@ function encounterArt(current){
  if(current?.inside&&a&&!a.interior){const inner={gas:'019',garage:'020',clinic:'021',motel:'022',pharmacy:'017',market:'016',stall:'016',cars:'025',warehouse:'001'}[a.kind];if(inner)a=encounters['building_'+inner];}
  return a;
 }
-function drawEncounter(current,x,interior=false,preview=false){const a=encounterArt(current);if(!a)return;const collected=!preview&&!current?.event.options?.length&&!current?.dialogue&&['crate','luggage','toolbox','medicalbox','bag','cache','gift'].includes(a.kind);if(collected)ctx.globalAlpha=.45;const facade=!interior&&assets.facilities?.[a.kind],sheet=facade&&img(facade.image);if(sheet){const box=groundedBox(facade,x,ROAD_GROUND.encounter,203);if(currentShadow)drawCastShadow(ctx,facade,box,currentShadow,1.2);else groundShadow(ctx,facade,box,.35);ctx.drawImage(sheet,...facade.rect,box.x,box.y,box.width,box.height);}else paint(a.image,x,interior?68:54,interior?195:203,interior?136:142);ctx.globalAlpha=1;
+function drawEncounter(current,x,interior=false,preview=false){const a=encounterArt(current);if(!a)return;const customExt=!interior&&siteExteriorImage(current),customInt=interior&&siteInteriorImage(state);const collected=!preview&&!customExt&&!customInt&&!current?.event.options?.length&&!current?.dialogue&&['crate','luggage','toolbox','medicalbox','bag','cache','gift'].includes(a.kind);if(collected)ctx.globalAlpha=.45;const facade=!interior&&!customExt&&assets.facilities?.[a.kind],sheet=facade&&img(facade.image);if(customExt){rect(x+22,ROAD_GROUND.encounter-3,158,5,'#111c2699');paint(customExt,x,54,203,142);}else if(sheet){const box=groundedBox(facade,x,ROAD_GROUND.encounter,203);if(currentShadow)drawCastShadow(ctx,facade,box,currentShadow,1.2);else groundShadow(ctx,facade,box,.35);ctx.drawImage(sheet,...facade.rect,box.x,box.y,box.width,box.height);}else if(!customInt){paint(a.image,x,interior?68:54,interior?195:203,interior?136:142);}ctx.globalAlpha=1;
  if(current.place&&!current.place.inherited){const label=current.place.name;if(!interior){rect(x+22,133,3,ROAD_GROUND.encounter-133,'#7b837a');rect(x+179,133,3,ROAD_GROUND.encounter-133,'#7b837a');}rect(x+8,interior?45:110,187,24,'#142d36');rect(x+10,interior?47:112,183,1,'#b8b28c');text(label,x+18,interior?62:127,'#ece1b9',Math.min(13,166/label.length));}
  if(collected)text('已搜索',x+65,145,'#d4c28b',10);
  if(a.effect!=='storm'){ctx.save();ctx.translate(x-174,0);particles(a.effect,clock);ctx.restore();}
@@ -623,7 +659,7 @@ export function mountWorld(el,s,a,eventArt,{duration=12000,travelStart=performan
  fitPixelStage();
  const next=s.current?.instance+':'+s.mode+':'+!!s.current?.inside;if(next!==key){eventAt=clock;key=next}
  // Warm actual approaching art so it is already on screen before stopping.
- const current=s.mode==='driving'?s.travel?.preview?.current:s.current;img(encounterArt(current)?.image);const facade=assets.facilities?.[encounterArt(current)?.kind];if(facade){img(facade.image);img(assets.interiors?.warehouse?.image);}img(assets.worlds?.[biomeAt(s.progress,s.seed,s.route).id]?.image);if(s.travel)img(assets.worlds?.[biomeAt(s.progress+s.travel.n,s.seed,s.route).id]?.image);if(s.current?.inside&&assets.interiors)Object.values(assets.interiors).slice(0,1).forEach(a=>img(a.image));
+ const current=s.mode==='driving'?s.travel?.preview?.current:s.current;img(encounterArt(current)?.image);img(siteExteriorImage(current));img(siteInteriorImage(s));const facade=assets.facilities?.[encounterArt(current)?.kind];if(facade){img(facade.image);img(assets.interiors?.warehouse?.image);}img(assets.worlds?.[biomeAt(s.progress,s.seed,s.route).id]?.image);if(s.travel)img(assets.worlds?.[biomeAt(s.progress+s.travel.n,s.seed,s.route).id]?.image);if(s.current?.inside&&assets.interiors)Object.values(assets.interiors).slice(0,1).forEach(a=>img(a.image));
  if(current?.npc)combatPicture(npcCombatArt(current.npc));
  if(encounterCue){const driver=s.party.find(p=>p.id===s.driver);if(driver){img(a.portraits[driver.race]);img(a.characters[driver.race+'_'+driver.profession]);}}
  const upcoming=s.battle||s.travel?.preview?.battle;
