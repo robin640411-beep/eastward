@@ -4,6 +4,7 @@ import {enemyAttackStyle} from './battle-presentation.js';
 import {appendMessage} from './automatic-journey.js';
 import {partyLabel,rollBattleAuthorQuip} from './storybook.js';
 import {xpToNext,XP_REWARDS,tierBossDefinition,milestoneBossPlan} from './xp-boss-catalog.js';
+import {ALIEN_CRAFT_CATALOG,ALIEN_CRAFT_IDS,initEnemyShields} from './dual-combat.js';
 export const MAX_LEVEL=18;
 
 export function bossDefinition(s){
@@ -82,6 +83,7 @@ function buildBossEnemy(def,scale=1,savedHp=null){
   scale:def.tier==='mini'?1.2:def.tier==='mid'?1.3:1.4
  };
  e.attackStyle=def.attackStyle||enemyAttackStyle(e);
+ initEnemyShields(e,'character');
  return e;
 }
 
@@ -249,6 +251,38 @@ export function makeRegionalEnemies(game,mode,npc,helpers,category=null){const {
  return Array.from({length:count},(_,i)=>{const key=npc?'raider':game.pick(pool),art=game.d.assets.enemies[key],heavy=['brute','nest','sentinel'].includes(key),hp=region.health+(heavy?5:0);
   const psiRace=npc?npc.race:(ENEMY_PSI_RACE[key]||'alien'),esp=npc?(npc.esp??10):(6+region.region*2),psyche=npc?game.stat(npc,'psyche'):(3+Math.floor(region.region*0.9));
   const e={id:'e'+i,key,name:npc?display(npc):art.name,hp,maxHp:hp,attack:region.attack+(heavy?1:0),defense:region.defense,speed:region.speed,esp,maxEsp:esp,psyche,psiRace,psiLevel:npc?npc.level:Math.min(5,1+Math.floor(region.region/2)*2),scale:region.body_scale,region:region.region,machine:art.machine,stun:0,npc:npc?clone(npc):null};
-  if(mode==='vehicle'){const vArmor={compact:0,sedan:1,pickup:2,van:2,rover:3,ambulance:3,bus:4,armored:5};e.vehicle=game.pick(Object.keys(game.d.assets.vehicles));e.hasWeapon=['armored','bus','rover'].includes(e.vehicle)||e.attack>=7;e.armor=(vArmor[e.vehicle]??1)+Math.floor((region.region-1)/3);e.defense=e.armor;e.name='敵方'+game.d.assets.vehicles[e.vehicle].name+' · '+art.name;e.hp=e.maxHp=hp+8;}
-  if(npc&&mode==='character')Object.assign(e,{hp:npc.hp,maxHp:npc.maxHp,attack:game.stat(npc,'attack'),defense:game.stat(npc,'defense'),speed:game.stat(npc,'speed'),scale:1});e.attackStyle=mode==='vehicle'?(e.hasWeapon?(['armored','bus'].includes(e.vehicle)?'cannon':'burst_fire'):'ram'):enemyAttackStyle(e,mode);return e;});
+  if(mode==='vehicle'){
+   const alienTheme=['soldier','sentinel','drone','turret','wraith','wing','crystal_golem','harvester','mech_hound'].includes(key)||['alien','synth','crystal','lumen'].includes(psiRace);
+   const alienChance=alienTheme?72:Math.min(68,38+region.region*4);
+   const eligibleCraft=ALIEN_CRAFT_IDS.filter(cid=>region.region>=(ALIEN_CRAFT_CATALOG[cid].minRegion||1));
+   if(!npc&&eligibleCraft.length&&game.roll()<=alienChance){
+    const cid=game.pick(eligibleCraft),craft=ALIEN_CRAFT_CATALOG[cid];
+    e.alienCraft=cid;
+    e.vehicle='rover';
+    e.flying=!!craft.flying;
+    e.hover=!!craft.hover;
+    e.hasWeapon=true;
+    e.specialMove=craft.specialMove;
+    e.armor=craft.armor+Math.floor((region.region-1)/3);
+    e.defense=e.armor;
+    e.attack+=craft.attackBonus||0;
+    e.speed+=craft.speedBonus||0;
+    e.name=`${craft.name} · ${art.name}`;
+    e.hp=e.maxHp=hp+(craft.hpBonus||10);
+    e.attackStyle=craft.attackStyle||'beam';
+   }else{
+    const vArmor={compact:0,sedan:1,pickup:2,van:2,rover:3,ambulance:3,bus:4,armored:5};
+    e.vehicle=game.pick(Object.keys(game.d.assets.vehicles));
+    e.hasWeapon=['armored','bus','rover'].includes(e.vehicle)||e.attack>=7;
+    e.armor=(vArmor[e.vehicle]??1)+Math.floor((region.region-1)/3);
+    e.defense=e.armor;
+    e.name='敵方'+game.d.assets.vehicles[e.vehicle].name+' · '+art.name;
+    e.hp=e.maxHp=hp+8;
+    e.attackStyle=e.hasWeapon?(['armored','bus'].includes(e.vehicle)?'cannon':'burst_fire'):'ram';
+   }
+  }
+  if(npc&&mode==='character')Object.assign(e,{hp:npc.hp,maxHp:npc.maxHp,attack:game.stat(npc,'attack'),defense:game.stat(npc,'defense'),speed:game.stat(npc,'speed'),scale:1});
+  if(mode!=='vehicle')e.attackStyle=enemyAttackStyle(e,mode);
+  initEnemyShields(e,mode);
+  return e;});
 }

@@ -351,13 +351,14 @@ test('front-seat window ordering, vehicle ramming/weapon/loss combat, and explic
   }
  }
 
- // 2. Vehicle combat: vehicle acts once per round (not per passenger), unarmed rams and trades hull, armed fires weapon, enemy hit can strip weapon/armor/fuel
+ // 2. Vehicle combat: driver + awake passengers join the roster (driver ordered first), unarmed rams and trades hull, armed fires weapon, enemy hit can strip weapon/armor/fuel
  const g=fresh(707);
  g.s.vehicle={model:'van',hp:40,maxHp:40,mods:[]};
  g.s.party.push(g.person('alien','soldier'));
  g.recordVisuals=true;
  g.beginCombat('vehicle');
- assert.equal(g.s.battle.roster.length,1,'Vehicle combat should have 1 vehicle command per round');
+ assert.equal(g.s.battle.roster.length,2,'Vehicle combat includes driver + awake passenger');
+ assert.equal(g.s.battle.roster[0],g.driver().id,'Driver is ordered first in vehicle combat');
  g.s.battle.enemies=[{id:'e0',name:'敵方貨車',vehicle:'pickup',hasWeapon:false,hp:50,maxHp:50,attack:6,defense:2,speed:3,stun:0}];
  g.roll=()=>90;
  const vehHpBefore=g.s.vehicle.hp;

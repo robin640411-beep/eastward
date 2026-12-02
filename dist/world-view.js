@@ -17,6 +17,7 @@ import {vehicleDriverAnchor,drawEncounterCue} from './encounter-marker.js';
 import {biomeAt,tripPose,enemyLayout,lightingAt,mixHex,ease,clamp01} from './journey-view-model.js';
 import {lightingMood,sunShadowVector,drawCastShadow,drawRoadDepthAndWetness,drawAtmosphereGrade,drawRoadsideEmissions,drawEncounterEmissions,drawPlayerVehicleLights} from './lighting-effects.js';
 import {enemyCombatMotion,stageCameraShake} from './combat-motion.js';
+import {ALIEN_CRAFT_CATALOG} from './dual-combat.js';
 const W=384,H=240,images=new Map();let imageRevision=0;let reduced=reducedMotion(),stormStrength=0,stormStarted=0,stormKey='',currentMood=null,currentShadow=null;
 let canvas,ctx,state,assets,encounters,lastFrame=0,lastTime=0,clock=0,roadTravel=0,eventAt=0,key='',actionAt=-10,feedback=[],actionKind='',travelAt=0,tripDuration=12000,speed=1,viewZoom=.84,viewCarX=24,displayMinute=-1,selectedTarget=null,lightMinute=null,beat=null,beatAt=0,playback=false;
 let encounterCue=null,cueKey=null,cueStartedAt=0,cueAnchor=null;
@@ -143,7 +144,24 @@ function vehicle(v,party,x,y,w,rolling=false,ground=null){const a=vehicleArt(ass
  if(ground!==null&&currentShadow)drawCastShadow(ctx,a,{x:x+8,y,width:w-14,height:h,ground},currentShadow,1.35);
  rect(x+10,ground===null?y+h-5:ground-1,w-15,ground===null?4:2,'#132026');a.windows.forEach((win,i)=>{if(party[i])paint(proceduralPortraitDataUri(party[i])||assets.portraits[party[i].race],x+win.x*scale,y+win.y*scale,Math.min(win.width,win.height)*scale,Math.min(win.width,win.height)*scale)});paint(a.image,x,y,w,h);
  if(rolling&&!reduced)for(const wx of [36,124]){const cx=x+wx*scale,cy=y+59*scale;ctx.save();ctx.translate(cx,cy);ctx.rotate(roadTravel*.32);rect(-3*scale,-1*scale,6*scale,2*scale,'#b4b9a6');rect(-1*scale,-3*scale,2*scale,6*scale,'#7b8d89');ctx.restore()}
- (vehicleStats(assets,v).weapon.bonus>0&&vehicleStats(assets,v).weapon.style!=='ram'?['gun']:(v.mods||[]).filter(m=>m==='lamp').slice(0,1)).forEach(m=>paint(assets.mods[m],x+w*.36,y-11*scale,w*.3,w*.3));
+ (vehicleStats(assets,v).weapon.bonus>0&&vehicleStats(assets,v).weapon.style!=='ram'&&!vehicleStats(assets,v).weapon.alien?['gun']:(v.mods||[]).filter(m=>m==='lamp').slice(0,1)).forEach(m=>paint(assets.mods[m],x+w*.36,y-11*scale,w*.3,w*.3));
+ const aMods=v.alienMods||[];
+ if(aMods.includes('plasma_turret')){
+  rect(x+w*.42,y-4*scale,18*scale,5*scale,'#443266');
+  rect(x+w*.52,y-3*scale,14*scale,3*scale,'#d98eff');
+  rect(x+w*.63,y-4*scale,4*scale,5*scale,'#8bf0ff');
+ }
+ if(aMods.includes('grav_thruster')&&rolling){
+  ctx.globalAlpha=.72;
+  rect(x+4*scale,y+h-9*scale,14*scale,3*scale,'#6cf0ff');
+  rect(x-4*scale,y+h-8*scale,8*scale,2*scale,'#d88cff');
+  ctx.globalAlpha=1;
+ }
+ if(aMods.includes('phase_shield')&&state?.battle?.mode==='vehicle'&&(state.battle.phaseShield||0)>0){
+  ctx.save();ctx.strokeStyle='#7ceeff';ctx.globalAlpha=.38+Math.sin(clock*5)*.12;
+  ctx.strokeRect(Math.round(x-3),Math.round(y-3),Math.round(w+6),Math.round(h+4));
+  ctx.restore();
+ }
  if(rolling)for(let i=0;i<5;i++){const k=(roadTravel*.065+i*.21)%1;rect(x+7-k*35,y+h-7-k*8,3+k*9,2+k*4,`rgba(194,177,139,${.24*(1-k)})`)}
 }
 function person(p,x,y,h=48,walk=false){const picture=proceduralCharacterDataUri(p)||assets.characters[p.race+'_'+p.profession],ground=y+h,sway=walk&&!reduced?Math.round(Math.sin(clock*17)*.6):0,bob=!reduced?Math.round(Math.sin(clock*2.8+x*.13)*.6):0,box=groundedBox(picture,x+sway,ground,h*2/3,h);if(currentShadow)drawCastShadow(ctx,picture,box,currentShadow,1.1);else groundShadow(ctx,picture,box,.5);paint(picture,box.x,box.y+bob,box.width,box.height);return {cx:box.x+box.width/2,cy:box.y+bob,id:p.id};}
@@ -273,7 +291,11 @@ function vehicleChase(){
  const basePX=120+Math.round((Math.sin(clock*1.05)*24+Math.cos(clock*.55)*10)*motionScale),basePY=168;
  const enemyBases=enemies.map((e,i)=>({
   x:126+Math.round((Math.sin(clock*1.45+i*2.15)*96+Math.cos(clock*.72+i*1.3)*26)*motionScale),
-  y:116+(i%2)*8+Math.round(Math.cos(clock*2.1+i)*2*motionScale)
+  y:e.flying
+   ?72+(i%2)*10+Math.round(Math.sin(clock*3.1+i*1.4)*7*motionScale)
+   :e.hover
+    ?108+(i%2)*8+Math.round(Math.sin(clock*2.7+i)*4*motionScale)
+    :116+(i%2)*8+Math.round(Math.cos(clock*2.1+i)*2*motionScale)
  }));
  let px=basePX,py=basePY;
  const exs=enemyBases.map(p=>p.x),eys=enemyBases.map(p=>p.y);
@@ -328,28 +350,68 @@ function vehicleChase(){
   const ec={cx:Math.round(ex+enemyW/2),cy:Math.round(ey+enemyW*72/160*0.5)};
   liveVehiclePoints.push(ec);
   if(knockout&&(!struck||since>=580))continue;
+  const craft=e.alienCraft?ALIEN_CRAFT_CATALOG[e.alienCraft]:null;
+  const craftH=Math.round(enemyW*72/160);
+  const drawEnemyVehicle=()=>{
+   if(craft){
+    // Ground anti-gravity shadow / hover ring on asphalt below UFO or alien craft
+    const shadowY=e.flying?154:ey+craftH-2;
+    ctx.globalAlpha=e.flying?.34:.48;
+    rect(ex+enemyW*.22,shadowY,enemyW*.56,4,e.flying?'#70e8ff':'#132026');
+    ctx.globalAlpha=1;
+    paint(craft.image,ex,ey,enemyW,craftH);
+    if(e.broken){
+     for(let k=0;k<3;k++){
+      const ang=clock*6+k*2.09;
+      rect(ec.cx+Math.cos(ang)*16-1,ey-4+Math.sin(ang)*3,3,3,'#ffe07d');
+     }
+    }
+   }else{
+    vehicle({model:e.vehicle||'armored',mods:e.hasWeapon?['gun']:[]},[],ex,ey,enemyW,true);
+   }
+  };
   ctx.save();
   if(knockout&&struck&&since>=0){
    // Rapid flicker before exploding into 16-bit fireballs & debris
    if(since<240){
     const blink=Math.floor(since/45)%2===0;
     ctx.globalAlpha=blink?.28:1;
-    vehicle({model:e.vehicle||'armored',mods:e.hasWeapon?['gun']:[]},[],ex,ey,enemyW,true);
+    drawEnemyVehicle();
     ctx.globalAlpha=.9;
-    rect(ec.cx-8+koShake,ec.cy-8,4,4,'#f4a261');
+    rect(ec.cx-8+koShake,ec.cy-8,4,4,craft?'#8bf0ff':'#f4a261');
     rect(ec.cx+6-koShake,ec.cy-10,5,5,'#3a3f4a');
    }
    if(since>=160){
     drawVehicleExplosion(ec.cx,ec.cy,(since-160)/420);
    }
   }else{
-   vehicle({model:e.vehicle||'armored',mods:e.hasWeapon?['gun']:[]},[],ex,ey,enemyW,true);
+   drawEnemyVehicle();
   }
   ctx.restore();
  }
  const finalPX=Math.max(4,Math.min(W-playerW-4,px));
  liveVehicleAnchor={cx:Math.round(finalPX+playerW/2),cy:Math.round(py+playerW*72/160*0.5)};
+ // Alien UFO Tractor Beam cone locking onto player's car!
+ const tractorSource=enemies.findIndex(e=>e.hp>0&&e.alienCraft&&(b.tractorLocked>0||(beat?.side==='enemies'&&beat.actor===e.id&&beat.visual?.id==='tractor')));
+ if(tractorSource>=0&&liveVehiclePoints[tractorSource]){
+  const src=liveVehiclePoints[tractorSource];
+  ctx.save();
+  ctx.globalAlpha=.22+Math.sin(clock*8)*.07;
+  poly([[src.cx-8,src.cy+8],[src.cx+8,src.cy+8],[liveVehicleAnchor.cx+32,liveVehicleAnchor.cy+14],[liveVehicleAnchor.cx-32,liveVehicleAnchor.cy+14]],'#c87cff');
+  ctx.globalAlpha=.35;
+  rect(liveVehicleAnchor.cx-24,liveVehicleAnchor.cy+10,48,3,'#8bf5d8');
+  ctx.restore();
+ }
  vehicle(state.vehicle,state.party,finalPX,py,playerW,true);
+ // Passenger leaning out window muzzle flash / repair spark!
+ if(beat&&beat.side==='party'&&beat.actor!==state.driver&&age>=0.15&&age<=0.62){
+  const pIdx=state.party.findIndex(q=>q.id===beat.actor);
+  const vArt=vehicleArt(assets,state.vehicle),win=vArt.windows?.[pIdx];
+  if(win){
+   const wx=finalPX+(win.x+win.width*.5)*(playerW/160),wy=py+win.y*(playerW/160);
+   rect(wx-2,wy-5,5,5,beat.kind==='repair'?'#8ef2b8':beat.kind==='psi'?'#c9a6ff':'#ffe48f');
+  }
+ }
  // Crisp metallic collision sparks right between colliding bumpers during a ram impact
  if(beat&&isRam&&since>=0&&since<300){
   const u=since/300,ti=Math.max(0,enemies.findIndex(e=>e.id===(beat.side==='party'?beat.target:beat.actor)));
@@ -442,6 +504,13 @@ function battle(){
     ctx.globalAlpha=.55;
     rect(pivX-l.w*.28,l.cy-l.h*.32+motion.dy,l.w*.56,l.h*.58,'#fff6dc');
     ctx.globalAlpha=1;
+   }
+   // Orbiting golden 16-bit BREAK stun stars when enemy shield is shattered
+   if(e.broken){
+    for(let k=0;k<3;k++){
+     const ang=clock*5.5+k*2.09;
+     rect(pivX+Math.cos(ang)*(l.w*.34)-1,l.cy-l.h*.46+motion.dy+Math.sin(ang)*4,3,3,k%2?'#ffe680':'#fff9d6');
+    }
    }
    // Footwork dust puffs on dash lunge / knockback / dodge
    if(Math.abs(motion.dustKick)>.1){

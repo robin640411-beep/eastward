@@ -1,7 +1,7 @@
 // Presentation records contain no dice rolls and never enter the saved game.
 export function battleFrame(s,b=s.battle){return {
  party:s.party.map(p=>({id:p.id,hp:p.hp,st:p.st,esp:p.esp,asleep:p.asleep})),
- enemies:(b?.enemies||[]).map(e=>({id:e.id,hp:e.hp,stun:e.stun||0})),
+ enemies:(b?.enemies||[]).map(e=>({id:e.id,hp:e.hp,stun:e.stun||0,shield:e.shield,maxShield:e.maxShield,broken:!!e.broken,flying:!!e.flying,armor:e.armor,defense:e.defense})),
  vehicle:s.vehicle.hp,resources:{...s.resources}
 };}
 export function frameEffects(before,after){const effects=[];

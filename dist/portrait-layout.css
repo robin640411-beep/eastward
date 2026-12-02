@@ -702,3 +702,13 @@
   font-size: 13px;
   font-weight: 600;
 }
+
+.portrait-layout .world-target.is-broken .enemy-caption {
+  border-color: #ffd666;
+  background: rgba(56, 38, 12, 0.92);
+  box-shadow: 0 0 10px rgba(255, 214, 102, 0.45);
+}
+.portrait-layout .world-target.is-broken .enemy-caption small {
+  color: #ffe899;
+  font-weight: 700;
+}

@@ -1,3 +1,4 @@
+import {weaponSkillFor,driverVehicleSkill} from './dual-combat.js';
 // Attack identity is deterministic presentation data, not an additional combat roll.
 export const ATTACK_STYLES={
  punch:{name:'拳擊',shape:'impact',color:'#edc79a'},club:{name:'揮棒',shape:'club',color:'#deb782'},
@@ -28,15 +29,36 @@ export const POWER_STYLES={
  symbiote:[fx('共生鞭擊','tentacle','#bba2b8'),fx('生命縫合','heal','#d3afb4',5),fx('雙重意識','shield','#c5aabd',6)],
  lumen:[fx('光束','beam','#f1dba5'),fx('溫光','heal','#efdbab',6),fx('極光爆發','aurora','#d5d6b3')]
 };
-const weaponStyle=p=>({pistol:'bullet',club:'club',machete:'blade',shotgun:'burst_fire',arc_baton:'shock',amber_rifle:'cannon'}[p.gear?.武器]||'punch');
-export function enemyAttackStyle(e,mode='character'){if(mode==='vehicle')return ['armored','bus'].includes(e.vehicle)?'cannon':'ram';if(e.npc)return weaponStyle(e.npc);return BOSS_ATTACKS[e.bossId]||ENEMY_ATTACKS[e.key]||'claw';}
+const weaponStyle=p=>({pistol:'bullet',crossbow:'bullet',club:'club',crowbar:'club',machete:'blade',vibro_blade:'blade',plasma_cutter:'saw',shotgun:'burst_fire',arc_baton:'shock',amber_rifle:'cannon',rail_sniper:'beam',star_cannon:'cannon'}[p.gear?.武器]||'punch');
+const ALIEN_CRAFT_STYLES={
+ beam:{name:'外星電漿砲',shape:'beam',color:'#8bf0ff'},
+ overload:{name:'電磁脈衝砲',shape:'overload',color:'#b6d8ff'},
+ crystal:{name:'晶脈光矛',shape:'crystal',color:'#e5b8ff'},
+ aurora:{name:'星門死光',shape:'aurora',color:'#c9f5d8'},
+ tractor:{name:'牽引光束',shape:'silence',color:'#e89cff'}
+};
+export function enemyAttackStyle(e,mode='character'){if(mode==='vehicle')return e.alienCraft?(e.attackStyle||'beam'):['armored','bus'].includes(e.vehicle)?'cannon':'ram';if(e.npc)return weaponStyle(e.npc);return BOSS_ATTACKS[e.bossId]||ENEMY_ATTACKS[e.key]||'claw';}
 export function actionVisual(unit,command,battle,side,driver){
  if(command?.type==='psi')return {...(POWER_STYLES[unit.race]?.[Number(command.power)]||POWER_STYLES.human[0]),kind:'psi'};
+ if(command?.type==='repair')return fx('緊急搶修','heal','#9bdfb8');
+ if(command?.type==='skill'){
+  if(battle?.mode==='vehicle'&&unit.id===driver){
+   const ds=driverVehicleSkill(battle.vehicleGun);
+   return {...fx(ds.name,ds.shape,ds.color),id:ds.shape};
+  }
+  const sk=weaponSkillFor(unit);
+  return {...fx(sk.name,sk.shape,sk.color),id:sk.shape};
+ }
+ if(command?.type==='followup'){
+  const wid=weaponStyle(unit),base=ATTACK_STYLES[wid]||ATTACK_STYLES.punch;
+  return {...base,id:wid,name:'順手追擊'};
+ }
  if(command?.type==='medicine')return fx('使用藥品','medicine','#b8d7be');
  if(command?.type==='defend')return fx('防禦','shield','#b0c7d2');
  if(command?.type==='escape')return fx('脫離戰鬥','escape','#bdc8cb');
+ if(side==='enemies'&&ALIEN_CRAFT_STYLES[unit.attackStyle])return {...ALIEN_CRAFT_STYLES[unit.attackStyle],id:unit.attackStyle};
  const id=side==='enemies'?(unit.attackStyle||enemyAttackStyle(unit,battle.mode)):battle.mode==='vehicle'&&unit.id===driver?(battle.vehicleStyle||(battle.vehicleGun?'burst_fire':'ram')):weaponStyle(unit);
- return {...ATTACK_STYLES[id],id};
+ return {...(ATTACK_STYLES[id]||ALIEN_CRAFT_STYLES[id]||ATTACK_STYLES.punch),id};
 }
 export const battleSlots=party=>Array.from({length:4},(_,i)=>party[i]||null);
 export function partyAnchor(party,id,cy=225){
@@ -50,7 +72,7 @@ export const IMPACT_MS=360;
 // Read the resolved action. A traveller can still be shown after a lethal hit.
 export function bustRole(beat,id){
  if(!beat)return null;
- if(beat.side==='party')return beat.actor===id&&['attack','psi'].includes(beat.kind)?'attack':null;
+ if(beat.side==='party')return beat.actor===id&&['attack','psi','skill','followup','repair'].includes(beat.kind)?'attack':null;
  if(beat.kind!=='attack')return null;
  if(beat.effects.some(f=>f.side==='party'&&f.id===id&&f.amount<0))return 'hit';
  if(beat.target===id)return beat.label?.includes('落空')?'evade':'guard';
