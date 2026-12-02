@@ -251,15 +251,15 @@ export class Game{
     const beforeHp=this.s.vehicle.hp,beforeScrap=this.s.resources.scrap||0;
     this.add('fuel',n);
     const hpGain=this.s.vehicle.hp-beforeHp,scrapGain=(this.s.resources.scrap||0)-beforeScrap;
-    if(hpGain>0&&scrapGain>0)return `補強車體 +${hpGain}，並回收廢料 ×${scrapGain}。`;
+    if(hpGain>0&&scrapGain>0)return `補強車體 +${hpGain}，並進帳信用點 ×${scrapGain}。`;
     if(hpGain>0)return `順手補強車況 +${hpGain}（${this.s.vehicle.hp}/${this.s.vehicle.maxHp}）。`;
-    return scrapGain>0?`獲得廢料 ×${scrapGain}。`:'沒有找到可用的修車零件。';
+    return scrapGain>0?`獲得信用點 ×${scrapGain}。`:'沒有找到可用的修車零件。';
    }
    if(key==='scrap'&&this.s.current?.searching){
     const p=this.actor();n=Math.max(0,n+(p?.profession==='scavenger'?1:0)-(p?.flaw==='distracted'?1:0));
    }
    this.add(key,n);
-   const name={scrap:'廢料',medicine:'藥品'}[key]||'物資';
+   const name={scrap:'信用點',medicine:'藥品'}[key]||'物資';
    return n?'獲得'+name+' ×'+n+'。':'沒有找到可用的'+name+'。';
   }
   if(f.op==='heal'){
@@ -292,7 +292,7 @@ export class Game{
     return '獲得'+item.name+' ×1。';
    }
    this.add('scrap',2);
-   return '獲得廢料 ×2。';
+   return '獲得信用點 ×2。';
   }
   if(f.table==='vehicle'){
    const v=row.value,model=this.d.assets.vehicles[v.id]?v.id:'sedan';
@@ -303,7 +303,7 @@ export class Game{
  }
  effect(f){const p=this.actor();if(!p){this.end(false,'車內再也沒有人能繼續旅程。');return;}
  switch(f.op){
- case 'resource':{const n=f.amount;if(n>0){this.tell(this.rewardResult(f));break;}this.add(f.key,n);this.tell(f.key==='fuel'?`車體磨損 ${n}`:`${{scrap:'廢料',medicine:'藥品'}[f.key]} ${n>=0?'+':''}${n}`);break;}
+ case 'resource':{const n=f.amount;if(n>0){this.tell(this.rewardResult(f));break;}this.add(f.key,n);this.tell(f.key==='fuel'?`車體磨損 ${n}`:`${{scrap:'信用點',medicine:'藥品'}[f.key]} ${n>=0?'+':''}${n}`);break;}
  case 'resource_loss':if(f.key==='fuel'){this.s.vehicle.hp=Math.max(0,this.s.vehicle.hp-f.amount);this.tell(`車體受損 ${f.amount} 點。`);}else{this.add(f.key,-f.amount);this.tell(`損失 ${f.amount} 點物資。`);}break;
  case 'world_minutes':this.s.minutes+=f.amount;break;
  case 'open_service':this.openService(f.service);break;

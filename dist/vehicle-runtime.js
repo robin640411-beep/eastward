@@ -56,7 +56,7 @@ export function installVehicles(Game){
  };
  Game.prototype.modificationPreview=function(id){
   const mod=VEHICLE_MODS[id],before=this.vehicleStats(),after=vehicleStats(this.d.assets,{...this.s.vehicle,mods:[...this.s.vehicle.mods,id]}),shop=this.s.mode==='event'&&this.s.current?.dialogue&&this.s.current?.service==='garage';
-  const reason=!mod?'未知改裝':!shop?'需要進入修車廠':before.used>=before.limit?'額度已用完':id==='seat'&&before.seats>=4?'座位已滿':this.s.resources.scrap<mod.price?'廢料不足':'';
+  const reason=!mod?'未知改裝':!shop?'需要進入修車廠':before.used>=before.limit?'額度已用完':id==='seat'&&before.seats>=4?'座位已滿':this.s.resources.scrap<mod.price?'信用點不足':'';
   const change={seat:`座位 ${before.seats} → ${after.seats}`,armor:`裝甲 ${before.armor} → ${after.armor}`,tank:`車況上限 ${before.maxHp} → ${after.maxHp}（並修復 12 點車況）`,gun:`武器加成 +${before.weapon.bonus} → +${after.weapon.bonus}`}[id];
   return {...mod,id,before,after,change,allowed:!reason,reason};
  };

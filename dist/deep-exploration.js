@@ -399,12 +399,12 @@ function applyLayer2Reward(game, code, ITEMS) {
     const eq = game.oracle('equipment').value;
     if (ITEMS[eq]) s.inventory.push(eq);
     game.add('scrap', 3);
-    return `獲得裝備【${ITEMS[eq]?.name || '精良裝備'}】與 3 份廢料！`;
+    return `獲得裝備【${ITEMS[eq]?.name || '精良裝備'}】與 3 信用點！`;
   }
   if (code === 'consumable_and_scrap') {
     const cName = grantConsumable(s, pickCons(), 1);
     game.add('scrap', 3);
-    return `獲得補給【${cName}】與 3 份廢料！`;
+    return `獲得補給【${cName}】與 3 信用點！`;
   }
   if (code === 'party_esp_and_gear') {
     for (const p of game.alive()) p.esp = Math.min(p.maxEsp, p.esp + 6);
@@ -420,7 +420,7 @@ function applyLayer2Reward(game, code, ITEMS) {
   if (code === 'fuel_and_scrap') {
     s.vehicle.hp = Math.min(s.vehicle.maxHp, s.vehicle.hp + 6);
     game.add('scrap', 5);
-    return '修復 6 點車況並轉換出 5 份精密廢料！';
+    return '修復 6 點車況並兌入 5 信用點！';
   }
   if (code === 'equip_and_consumable' || code === 'consumable_and_gear') {
     const eq = game.oracle('equipment').value;
@@ -438,18 +438,18 @@ function applyLayer2Reward(game, code, ITEMS) {
   if (code === 'supplies_scrap') {
     game.add('scrap', 4);
     const cName = grantConsumable(s, 'energy_gel', 1);
-    return `清出 4 份廢料與【${cName}】。`;
+    return `清出 4 信用點與【${cName}】。`;
   }
   if (code === 'fuel_4') {
     game.add('scrap', 4);
     s.vehicle.hp = Math.min(s.vehicle.maxHp, s.vehicle.hp + 4);
-    return '順利取得 4 份備用零件廢料，並補強 4 點車況。';
+    return '順利取得 4 信用點，並補強 4 點車況。';
   }
   if (code === 'history_scrap') {
     game.add('scrap', 2);
     const h = game.oracle('world_history')?.value;
     if (h && !s.history.includes(h)) s.history.push(h);
-    return '記錄下珍貴的舊日線索，並帶走 2 份廢料。';
+    return '記錄下珍貴的舊日線索，並進帳 2 信用點。';
   }
   if (code === 'equip_only') {
     const eq = game.oracle('equipment').value;
@@ -460,7 +460,7 @@ function applyLayer2Reward(game, code, ITEMS) {
     const a = game.actor();
     if (a) a.hp = Math.max(1, a.hp - 2);
     game.add('scrap', 2);
-    return '被殘留靜電電了一下（生命 −2），不過還是拆下了 2 份廢料。';
+    return '被殘留靜電電了一下（生命 −2），不過還是摸出了 2 信用點。';
   }
   if (code === 'party_heal_history') {
     for (const p of game.alive()) p.hp = Math.min(p.maxHp, p.hp + 5);
@@ -470,7 +470,7 @@ function applyLayer2Reward(game, code, ITEMS) {
   }
   if (code === 'scrap_4') {
     game.add('scrap', 4);
-    return '收穫 4 份高純度廢料！';
+    return '收穫 4 信用點！';
   }
   if (code === 'med_2') {
     game.add('medicine', 2);
@@ -482,7 +482,7 @@ function applyLayer2Reward(game, code, ITEMS) {
     return `找到 1 份藥品與【${cName}】！`;
   }
   game.add('scrap', 2);
-  return '搜出 2 份可用廢料。';
+  return '搜出 2 信用點。';
 }
 
 function applyCoreReward(game, code, ITEMS) {
@@ -507,7 +507,7 @@ function applyCoreReward(game, code, ITEMS) {
     }
     game.add('scrap', 5);
     s.vehicle.hp = Math.min(s.vehicle.maxHp, s.vehicle.hp + 6);
-    parts.push('廢料 +5、車況修復 +6');
+    parts.push('信用點 +5、車況修復 +6');
   } else if (code === 'gear_and_full_esp') {
     const eq = game.oracle('equipment').value;
     if (ITEMS[eq]) {
@@ -531,7 +531,7 @@ function applyCoreReward(game, code, ITEMS) {
     game.add('scrap', 5);
     s.vehicle.hp = Math.min(s.vehicle.maxHp, s.vehicle.hp + 6);
     const cName = grantConsumable(s, 'stew_can', 1);
-    parts.push(`獲得【${ITEMS[eq]?.name || '精良裝備'}】、${cName}、車況修復 +6、廢料 +5`);
+    parts.push(`獲得【${ITEMS[eq]?.name || '精良裝備'}】、${cName}、車況修復 +6、信用點 +5`);
   } else {
     // lore_xp_jackpot
     const lore = CORE_LORE_ENTRIES[Math.abs((game.roll(CORE_LORE_ENTRIES.length) || 1) - 1) % CORE_LORE_ENTRIES.length];
@@ -539,7 +539,7 @@ function applyCoreReward(game, code, ITEMS) {
     game.add('scrap', 4);
     game.add('medicine', 1);
     const cName = grantConsumable(s, 'psi_tonic', 1);
-    parts.push(`揭開一段深層世界秘辛（已記入旅途手記）、獲得 ${cName}、藥品 +1、廢料 +4`);
+    parts.push(`揭開一段深層世界秘辛（已記入旅途手記）、獲得 ${cName}、藥品 +1、信用點 +4`);
   }
 
   if (xpGain > 0 && typeof game.grantPartyXp === 'function') {
@@ -686,8 +686,8 @@ export function installDeepExploration(Game, { ITEMS, display, clone }) {
     }
     const alien = !!(bFrame.siteKind && EXPLORATION_SITES[bFrame.siteKind]?.alien);
     const msg = alien
-      ? `${display(tech)}跨接了艙壁旁的異星能量導管——嗡的一聲，整座深層艙室亮起了清澈的幽藍照明光帶，暗處細節一覽無遺（回收 1 份廢料，深層檢定大幅提升）！`
-      : `${display(tech)}打開配電箱接通備用迴路——啪嚓一聲，天花板的日光燈管閃了兩下後重新亮起，驅散了整層樓的陰暗（回收 1 份廢料，深層檢定大幅提升）！`;
+      ? `${display(tech)}跨接了艙壁旁的異星能量導管——嗡的一聲，整座深層艙室亮起了清澈的幽藍照明光帶，暗處細節一覽無遺（順手取得 1 信用點，深層檢定大幅提升）！`
+      : `${display(tech)}打開配電箱接通備用迴路——啪嚓一聲，天花板的日光燈管閃了兩下後重新亮起，驅散了整層樓的陰暗（順手取得 1 信用點，深層檢定大幅提升）！`;
     this.log('接通深層照明', msg);
     this.s.notice = msg;
     appendMessage(this.s, '深層照明恢復', msg, tech.id, 'party');

@@ -467,7 +467,7 @@ test('morality system: rob, steal, charity, merchant full loot, GTA wanted radio
  g.s.mode='event';
  const beggar=g.person('human','scavenger');
  beggar.attitude='戒備';
- g.s.current={instance:1,event:{id:'R1',title:'路邊旅人',text:'遇到旅人。',options:[]},npc:beggar,dialogue:true,service:'npc_trade',begRequest:{kind:'scrap',amount:2,label:'2 份廢料',line:'「能施捨 2 份廢料嗎？」'}};
+ g.s.current={instance:1,event:{id:'R1',title:'路邊旅人',text:'遇到旅人。',options:[]},npc:beggar,dialogue:true,service:'npc_trade',begRequest:{kind:'scrap',amount:2,label:'2 信用點',line:'「能施捨 2 信用點嗎？」'}};
  assert(g.giveCharity());
  assert.equal(g.s.morality,14);
  assert.equal(beggar.attitude,'友善');
@@ -540,7 +540,7 @@ test('focusMessagesAfter jumps immediately to new messages after player chooses 
  const msgs=[{id:1,title:'路邊廢墟',text:'發現一棟舊建築。'}];
  assert.equal(selectVisibleMessage(msgs).current.id,1);
  // Player picks an option -> new message id=2 arrives
- msgs.push({id:2,title:'旅途紀錄',text:'找到 3 份廢料。'});
+ msgs.push({id:2,title:'旅途紀錄',text:'找到 3 信用點。'});
  focusMessagesAfter(1);
  assert.equal(selectVisibleMessage(msgs).current.id,2);
  resetMessageScroll();

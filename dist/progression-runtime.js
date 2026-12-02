@@ -223,7 +223,7 @@ export function installProgression(Game,{display,learned}){
    this.grantPartyXp(xp,milestone.tier==='mid'?'擊敗中 BOSS':'擊敗小 BOSS');
    this.add('scrap',bonusScrap);
    this.s.vehicle.hp=Math.min(this.s.vehicle.maxHp,this.s.vehicle.hp+hullFix);
-   this.tell(`擊敗了攔路的「${tierBossDefinition(milestone.bossId)?.name||'強敵'}」！戰利品：廢料 +${bonusScrap}、車況修復 +${hullFix}，全隊獲得 ${xp} 經驗！`);
+   this.tell(`擊敗了攔路的「${tierBossDefinition(milestone.bossId)?.name||'強敵'}」！戰利品：信用點 +${bonusScrap}、車況修復 +${hullFix}，全隊獲得 ${xp} 經驗！`);
   }else if(win&&!final&&!milestone&&this.s.mode!=='ending'&&(this.s.totalKm||1000)>=3000){
    const xp=XP_REWARDS.combatBase+enemyCount*XP_REWARDS.combatPerEnemy;
    this.grantPartyXp(xp,'戰鬥勝利');

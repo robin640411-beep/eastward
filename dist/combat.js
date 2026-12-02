@@ -342,7 +342,7 @@ export function installCombat(Game,{learned,POWERS,ITEMS,clamp,display}) {
     const defeatedAlienCraft=b.mode==='vehicle'&&b.enemies.some(e=>e.alienCraft);
     const scrap=2+Math.floor(region/3)+scav+(defeatedAlienCraft?2:0);
     this.add('scrap',scrap);
-    let loot=`戰鬥勝利：我方擊敗了所有敵人，取得 ${scrap} 份廢料${defeatedAlienCraft?'（含異星合金）':''}。`;
+    let loot=`戰鬥勝利：我方擊敗了所有敵人，獲得 ${scrap} 信用點${defeatedAlienCraft?'（含異星懸賞紀錄）':''}。`;
     if(defeatedAlienCraft){
      this.s.vehicle.alienMods??=[];
      const unowned=Object.keys(ALIEN_VEHICLE_MODS).filter(k=>!this.s.vehicle.alienMods.includes(k));
@@ -355,7 +355,7 @@ export function installCombat(Game,{learned,POWERS,ITEMS,clamp,display}) {
     const dropRoll=this.roll();
     if(dropRoll<=25){
      if(dropRoll<=10){this.add('medicine',1);loot+=' 另搜出 1 份藥品。';}
-     else if(dropRoll<=18){const extraScrap=2+Math.floor(region/4);this.add('scrap',extraScrap);loot+=` 另拆下 ${extraScrap} 份備用零件廢料。`;}
+     else if(dropRoll<=18){const extraScrap=2+Math.floor(region/4);this.add('scrap',extraScrap);loot+=` 另搜出 ${extraScrap} 信用點。`;}
      else{const eq=this.oracle('equipment').value;if(ITEMS[eq]){this.s.inventory.push(eq);loot+=` 另繳獲裝備：${ITEMS[eq].name}！`;}}
     }
     const winQuip=rollBattleAuthorQuip(this.s,'win');

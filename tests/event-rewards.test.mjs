@@ -45,7 +45,7 @@ test('a pending legacy pickup pays exactly once; an empty legacy option list nev
 });
 test('caps, legacy fuel-to-hull conversion and scavenging bonuses appear in the actual receipt',()=>{
  const g=game();g.s.vehicle.hp=g.s.vehicle.maxHp-2;encounter(g,'road_008');assert.match(g.s.notice,/修復車況 \+2/);
- g.actor().profession='scavenger';g.actor().flaw='restless';const scrap=g.s.resources.scrap;encounter(g,'road_013');assert.equal(g.s.resources.scrap,scrap+3);assert.match(g.s.notice,/廢料 ×3/);
+ g.actor().profession='scavenger';g.actor().flaw='restless';const scrap=g.s.resources.scrap;encounter(g,'road_013');assert.equal(g.s.resources.scrap,scrap+3);assert.match(g.s.notice,/信用點 ×3/);
  g.s.vehicle.hp=g.s.vehicle.maxHp-3;const scrapBefore=g.s.resources.scrap;encounter(g,'road_032');assert.equal(g.s.vehicle.hp,g.s.vehicle.maxHp);assert(g.s.resources.scrap>scrapBefore);assert.match(g.s.notice,/補強車體 \+3/);
 });
 test('free care only asks which injured person to treat and does not charge or heal twice',()=>{

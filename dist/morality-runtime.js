@@ -30,8 +30,8 @@ export function moralityLabel(m=0){
 
 const BEG_TYPES=[
  {kind:'medicine',amount:1,label:'1 份藥品',line:'「咳咳……拜託，我這傷口一直發炎，能施捨 1 份藥品給我嗎？」'},
- {kind:'scrap',amount:3,label:'3 份修車廢料',line:'「車子底盤撞裂動不了了……好心人，能施捨 3 份修車廢料應急嗎？」'},
- {kind:'scrap',amount:2,label:'2 份廢料',line:'「手頭連換口糧的鐵片都沒有了……能施捨 2 份廢料應急嗎？」'},
+ {kind:'scrap',amount:3,label:'3 信用點',line:'「車子底盤撞裂動不了了……好心人，能施捨 3 信用點讓我買塊板金修車嗎？」'},
+ {kind:'scrap',amount:2,label:'2 信用點',line:'「手頭連換口糧的盤纏都沒有了……能施捨 2 信用點應急嗎？」'},
  {kind:'item',amount:1,label:'1 件裝備',line:'「在這條路上赤手空拳根本活不過今晚……背包裡要是有多餘裝備，能施捨一件給我嗎？」'}
 ];
 
@@ -74,7 +74,7 @@ function makePoliceEvent(game,alien){
    :`紅藍警燈在前方沙塵中猛烈閃爍！一輛拼裝的人類廢土治安警車橫擋在路中央，幾名穿著舊時代警用防彈衣的警員舉起擴音器大喊：「前面那台車！電台通緝犯 ${hero}，立刻停車繳納罰金或束手就擒！」`,
   police:alien?'alien':'human',
   options:[
-   {id:'police_bribe',label:`乖乖繳罰金保釋 · ${fineScrap} 廢料`,requires:[{resource:'scrap',minimum:fineScrap}],effects:[{op:'police_settle',resource:'scrap',amount:fineScrap}]},
+   {id:'police_bribe',label:`乖乖繳罰金保釋 · ${fineScrap} 信用點`,requires:[{resource:'scrap',minimum:fineScrap}],effects:[{op:'police_settle',resource:'scrap',amount:fineScrap}]},
    {id:'police_fight',label:'強行拒捕・下車開火',requires:[],effects:[{op:'police_combat',mode:'character',police:alien?'alien':'human'}]},
    {id:'police_chase',label:'猛踩油門・警匪公路追逐',requires:[],effects:[{op:'police_combat',mode:'vehicle',police:alien?'alien':'human'}]}
   ]
@@ -149,7 +149,7 @@ export function installMorality(Game,{ITEMS,clamp,display,clone}){
    let extra='';
    if(this.roll()<=40){this.add('medicine',1);extra='、1 份藥品';}
    const q=rollMoralityAuthorQuip(this.s,'rob');
-   const msg=`${partyLabel(this.s)}亮出武器威脅${display(npc)}交出隨身財物！對方嚇得臉色發白，丟下 ${scrap} 份廢料${extra}後倉皇逃進廢墟。`;
+   const msg=`${partyLabel(this.s)}亮出武器威脅${display(npc)}交出隨身財物！對方嚇得臉色發白，丟下 ${scrap} 信用點${extra}後倉皇逃進廢墟。`;
    c.npc=null;c.dialogue=false;c.service=null;
    this.log('打劫得手',msg);this.s.notice=msg;
    if(q)appendMessage(this.s,'作者吐槽',q);
@@ -175,10 +175,10 @@ export function installMorality(Game,{ITEMS,clamp,display,clone}){
    c.stoleFromNpc=true;
    const roll=this.roll(3);
    let got='';
-   if(roll===1){this.add('scrap',3);got='3 份廢料';}
+   if(roll===1){this.add('scrap',3);got='3 信用點';}
    else if(roll===2){this.add('medicine',1);got='1 份藥品';}
    else if(npc.tradeItem&&ITEMS[npc.tradeItem]){this.s.inventory.push(npc.tradeItem);got=ITEMS[npc.tradeItem].name;}
-   else{this.add('scrap',4);got='4 份精良零件廢料';}
+   else{this.add('scrap',4);got='4 信用點';}
    const q=rollMoralityAuthorQuip(this.s,'steal');
    const msg=`趁著${display(npc)}轉身整理行囊的空檔，${actor.name}神不知鬼不覺地順走了${got}。`;
    this.log('順手牽羊',msg);this.s.notice=msg;
@@ -247,7 +247,7 @@ export function installMorality(Game,{ITEMS,clamp,display,clone}){
   origFinish.call(this,win);
   if(loot&&this.s.mode!=='ending'){
    const parts=[];
-   if(loot.scrap){this.add('scrap',loot.scrap);parts.push(`${loot.scrap} 份廢料`);}
+   if(loot.scrap){this.add('scrap',loot.scrap);parts.push(`${loot.scrap} 信用點`);}
    if(loot.medicine){this.add('medicine',loot.medicine);parts.push(`${loot.medicine} 份藥品`);}
    if(loot.items?.length){
     for(const id of loot.items)if(ITEMS[id])this.s.inventory.push(id);
@@ -267,7 +267,7 @@ export function installMorality(Game,{ITEMS,clamp,display,clone}){
   if(f.op==='police_settle'){
    this.add('scrap',-f.amount);
    this.changeMorality(15);
-   const msg=`${partyLabel(this.s)}忍痛交出 ${f.amount} 份廢料作為罰金。警員清點完畢後揮手放行，這趟通緝風波暫時壓了下去。`;
+   const msg=`${partyLabel(this.s)}忍痛交出 ${f.amount} 信用點作為罰金。警員清點完畢後揮手放行，這趟通緝風波暫時壓了下去。`;
    this.log('繳罰金保釋',msg);this.s.notice=msg;
    if(this.s.current)this.s.current.event.options=[];
    return;

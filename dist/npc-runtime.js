@@ -86,7 +86,7 @@ export function installNpcs(Game,{clone,display,ITEMS}){
   this.s.minutes+=5;
   const actorName=(this.actor()||this.s.party[0])?.name||heroShortName(this.s);
   if(['戒備','冷淡'].includes(p.attitude)){
-   this.tell(`${display(p)}斜眼掃過${actorName}，半個字也沒多吐：「咱們還不熟，保命的風聲可不能白送。」（看來不先攀點交情或塞塊廢料是撬不開嘴了）`);
+   this.tell(`${display(p)}斜眼掃過${actorName}，半個字也沒多吐：「咱們還不熟，保命的風聲可不能白送。」（看來不先攀點交情或塞點信用點是撬不開嘴了）`);
    return true;
   }
   c.intelShared=true;
@@ -106,7 +106,7 @@ export function installNpcs(Game,{clone,display,ITEMS}){
    if(this.s.history.length>beforeLen)parts.push(this.s.history.at(-1));
   }
   if(['scout','courier','driver'].includes(p.profession)){this.s.vehicle.hp=Math.min(this.s.vehicle.maxHp,this.s.vehicle.hp+4);parts.push(`對方還順手在${actorName}的地圖上圈出一段避開坑洞的平穩捷徑，並幫忙鎖緊了底盤螺絲（車況 +4）。`);}
-  else if(['scavenger','merchant','locksmith'].includes(p.profession)){this.add('scrap',2);parts.push('對方順口指點了附近一處還沒被人撬開的鐵箱位置（廢料 +2）。');}
+  else if(['scavenger','merchant','locksmith'].includes(p.profession)){this.add('scrap',2);parts.push('對方順口指點了附近一處還沒被人領取的藏匿金庫位置（信用點 +2）。');}
   else if(['medic','chemist'].includes(p.profession)){const hurt=this.alive().sort((a,z)=>a.hp/a.maxHp-z.hp/z.maxHp)[0];if(hurt&&hurt.hp<hurt.maxHp){hurt.hp=Math.min(hurt.maxHp,hurt.hp+3);parts.push(`對方順手替${display(hurt)}處理了小傷口（生命 +3）。`);}}
   else{this.alive().forEach(q=>q.st=Math.min(q.maxSt,q.st+2));parts.push('掌握前方路況後，車隊眾人的心情總算踏實了不少（全員體力 +2）。');}
   this.remember(p,`在進度 ${this.s.progress} 與${partyLabel(this.s)}分享了東行情報。`);
@@ -114,7 +114,7 @@ export function installNpcs(Game,{clone,display,ITEMS}){
   return true;
  };
 
- // 3. Share 1 scrap to befriend NPC (turns wary/cold -> friendly, or earns a profession gift if already friendly/sympathetic).
+ // 3. Share 1 credit to befriend NPC (turns wary/cold -> friendly, or earns a profession gift if already friendly/sympathetic).
  Game.prototype.npcGift=function(){
   const c=this.s.current,p=c?.npc;
   if(this.s.mode!=='event'||!c?.dialogue||!p||['敵對','掠奪'].includes(p.attitude)||c.giftedNpc||this.s.resources.scrap<1)return false;
@@ -122,19 +122,19 @@ export function installNpcs(Game,{clone,display,ITEMS}){
   const actorName=(this.actor()||this.s.party[0])?.name||heroShortName(this.s);
   if(['戒備','冷淡'].includes(p.attitude)){
    p.attitude='友善';
-   this.remember(p,`${actorName}在荒路上大方分出 1 份廢料，贏得了他的信任。`);
-   this.tell(`${actorName}掏出 1 份廢料遞給${display(p)}。對方愣了一下，收起防備點頭致意：「謝了，這年頭肯先釋出善意的人不多。」（看來在末日裡，一塊破鐵比千言萬語還好使）`);
+   this.remember(p,`${actorName}在荒路上大方贈予 1 信用點，贏得了他的信任。`);
+   this.tell(`${actorName}掏出 1 信用點轉給${display(p)}。對方愣了一下，收起防備點頭致意：「謝了，這年頭肯先釋出誠意的人不多。」（看來在末日裡，實打實的信用點還是比千言萬語好使）`);
    return true;
   }
   const job=p.profession;
   let reply='';
   if(['mechanic','engineer','electrician'].includes(job)){this.s.vehicle.hp=Math.min(this.s.vehicle.maxHp,this.s.vehicle.hp+6);reply=`對方笑著拿出焊槍替${partyLabel(this.s)}把車身薄弱處補強了一番（車況 +6）。`;}
   else if(['medic','chemist'].includes(job)){this.alive().forEach(q=>q.hp=Math.min(q.maxHp,q.hp+5));reply='對方從隨身箱裡分出幾劑消毒藥劑幫全隊處理舊傷（全員生命 +5）。';}
-  else if(['driver','courier','scout'].includes(job)){this.s.vehicle.hp=Math.min(this.s.vehicle.maxHp,this.s.vehicle.hp+5);this.add('scrap',2);reply=`對方爽快地分出隨車備用的防撞板金與螺絲替${heroShortName(this.s)}加固車體（車況 +5、廢料 +2）。`;}
+  else if(['driver','courier','scout'].includes(job)){this.s.vehicle.hp=Math.min(this.s.vehicle.maxHp,this.s.vehicle.hp+5);this.add('scrap',2);reply=`對方爽快地替${heroShortName(this.s)}加固車體，還退回了雙倍路費當交情（車況 +5、信用點 +2）。`;}
   else if(['performer','diplomat','historian'].includes(job)){this.alive().forEach(q=>q.st=Math.min(q.maxSt,q.st+4));reply='對方拉著大家聊起荒路趣聞，緊繃的氣氛頓時輕鬆不少（全員體力 +4）。';}
   else{const eq=this.oracle('equipment').value;if(ITEMS[eq]){this.s.inventory.push(eq);reply=`對方翻出自己多帶的裝備作為回禮：獲得 ${ITEMS[eq].name}！`;}else{this.add('medicine',1);reply=`對方回贈了${actorName} 1 份急救藥品。`;}}
-  this.remember(p,`${partyLabel(this.s)}在路上與他分享物資，結下了交情。`);
-  this.tell(`${actorName}分出 1 份廢料與${display(p)}結交。\n${reply}`);
+  this.remember(p,`${partyLabel(this.s)}在路上與他分享盤纏，結下了交情。`);
+  this.tell(`${actorName}拿出 1 信用點與${display(p)}結交。\n${reply}`);
   return true;
  };
 
@@ -144,7 +144,7 @@ export function installNpcs(Game,{clone,display,ITEMS}){
   if(this.s.mode!=='event'||!c?.dialogue||!p||['敵對','掠奪'].includes(p.attitude)||c.favorDone)return false;
   const actorName=(this.actor()||this.s.party[0])?.name||heroShortName(this.s);
   if(['戒備','冷淡'].includes(p.attitude)){
-   this.tell(`${display(p)}對著${actorName}搖了搖頭：「咱們還沒熟到那份上，沒空替陌生人白忙。」（得先聊聊來歷或分出 1 份廢料打好關係）`);
+   this.tell(`${display(p)}對著${actorName}搖了搖頭：「咱們還沒熟到那份上，沒空替陌生人白忙。」（得先聊聊來歷或塞 1 信用點打好關係）`);
    return true;
   }
   const info=npcFavorInfo(p);if(!info)return false;
@@ -152,9 +152,9 @@ export function installNpcs(Game,{clone,display,ITEMS}){
   let result='';
   if(info.kind==='repair'){this.s.vehicle.hp=Math.min(this.s.vehicle.maxHp,this.s.vehicle.hp+8);result=`${display(p)}熟練地鑽進車底替${partyLabel(this.s)}鎖緊大樑與管線（車況 +8）。`;}
   else if(info.kind==='heal'){const hurt=this.alive().sort((a,z)=>a.hp/a.maxHp-z.hp/z.maxHp)[0];if(hurt){hurt.hp=Math.min(hurt.maxHp,hurt.hp+8);result=`${display(p)}仔細替${display(hurt)}清創換藥，傷勢穩定許多（生命 +8）。`;}else result=`大家都還健康，對方順手替${partyLabel(this.s)}檢查了急救包。`;}
-  else if(info.kind==='tuneup'){this.s.vehicle.hp=Math.min(this.s.vehicle.maxHp,this.s.vehicle.hp+6);this.add('scrap',1);result=`${display(p)}帶著${actorName}巡檢輪軸與懸吊，順手補上一塊耐磨墊片（車況 +6、廢料 +1）。`;}
+  else if(info.kind==='tuneup'){this.s.vehicle.hp=Math.min(this.s.vehicle.maxHp,this.s.vehicle.hp+6);this.add('scrap',1);result=`${display(p)}帶著${actorName}巡檢輪軸與懸吊，還順手轉了筆同行路費補貼（車況 +6、信用點 +1）。`;}
   else if(info.kind==='morale'){this.alive().forEach(q=>{q.st=Math.min(q.maxSt,q.st+4);q.esp=Math.min(q.maxEsp,q.esp+3);});result=`${display(p)}和大家圍坐在車旁交換故事與笑話，旅途的疲憊一掃而空（全員體力 +4、靈能 +3）。`;}
-  else if(info.kind==='scavenge'){if(this.roll()<=45){const eq=this.oracle('equipment').value;if(ITEMS[eq]){this.s.inventory.push(eq);result=`${actorName}和${display(p)}聯手撬開附近廢墟的暗格，找到裝備：${ITEMS[eq].name}！`;}}if(!result){this.add('scrap',3);result=`${actorName}和${display(p)}合作翻查周邊殘骸，分到 3 份優質廢料。`;}}
+  else if(info.kind==='scavenge'){if(this.roll()<=45){const eq=this.oracle('equipment').value;if(ITEMS[eq]){this.s.inventory.push(eq);result=`${actorName}和${display(p)}聯手撬開附近廢墟的暗格，找到裝備：${ITEMS[eq].name}！`;}}if(!result){this.add('scrap',3);result=`${actorName}和${display(p)}合作翻查周邊暗格，分到 3 信用點。`;}}
   else{this.alive().forEach(q=>q.st=Math.min(q.maxSt,q.st+2));this.add('medicine',1);result=`${display(p)}和${actorName}切磋荒路防身經驗，臨走前還多塞了 1 份急救藥品過來（全員體力 +2、藥品 +1）。`;}
   this.remember(p,`曾在進度 ${this.s.progress} 伸出援手幫過${heroShortName(this.s)}的車隊。`);
   this.tell(result);
@@ -168,6 +168,6 @@ export function installNpcs(Game,{clone,display,ITEMS}){
   const stockKey=(kind==='patch'||kind==='fuel')?(p.stock.patch!==undefined?'patch':'fuel'):kind;
   if(!['patch','fuel','medicine','item'].includes(kind)||(p.stock[stockKey]||0)<=0||kind==='item'&&id!==p.tradeItem)return false;
   const price=this.price((kind==='patch'||kind==='fuel')?3:kind==='medicine'?2:ITEMS[id].price);if(this.s.resources.scrap<price)return false;
-  this.add('scrap',-price);p.stock[stockKey]--;if(kind==='patch'||kind==='fuel'){this.s.vehicle.hp=Math.min(this.s.vehicle.maxHp,this.s.vehicle.hp+8);delete this.s.vehicle.weaponDamaged;}if(kind==='medicine')this.add('medicine',1);if(kind==='item')this.s.inventory.push(id);this.remember(p,`曾在進度 ${this.s.progress} 與${partyLabel(this.s)}交換物資。`);this.tell(`${display(p)}收下廢料，把物資遞給了${(this.actor()||this.s.party[0])?.name||heroShortName(this.s)}。`);return true;
+  this.add('scrap',-price);p.stock[stockKey]--;if(kind==='patch'||kind==='fuel'){this.s.vehicle.hp=Math.min(this.s.vehicle.maxHp,this.s.vehicle.hp+8);delete this.s.vehicle.weaponDamaged;}if(kind==='medicine')this.add('medicine',1);if(kind==='item')this.s.inventory.push(id);this.remember(p,`曾在進度 ${this.s.progress} 與${partyLabel(this.s)}交換物資。`);this.tell(`${display(p)}收下信用點，把物資遞給了${(this.actor()||this.s.party[0])?.name||heroShortName(this.s)}。`);return true;
  };
 }

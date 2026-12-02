@@ -48,7 +48,7 @@ test('exaggerated radio ads cover real equipment and consumables, and companions
  const seenItems=new Set();
  for(let stop=0;stop<200;stop++){
   const ad=radioExaggeratedItemAd(ITEMS,CONSUMABLES,77,stop);
-  assert(ad&&ad.text.includes('廢料'));
+  assert(ad&&ad.text.includes('信用點')&&!ad.text.includes('廢料'));
   for(const it of [...Object.values(ITEMS),...Object.values(CONSUMABLES)]){
    if(ad.text.includes(it.name))seenItems.add(it.name);
   }

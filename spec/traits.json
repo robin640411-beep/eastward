@@ -174,11 +174,11 @@
     },
     {
       "id": "profession_scavenger",
-      "name": "廢料回收",
+      "name": "搜刮變現",
       "source_type": "profession",
       "source_id": "scavenger",
-      "trigger": "本人完成有廢料獎勵的搜索",
-      "effect": "額外獲得 1 廢料；搜索無收穫時不憑空產生獎勵。（被動：體力上限 +3；戰鬥勝利額外 +1 廢料）",
+      "trigger": "本人完成有信用點獎勵的搜索",
+      "effect": "額外獲得 1 信用點；搜索無收穫時不憑空產生獎勵。（被動：體力上限 +3；戰鬥勝利額外 +1 信用點）",
       "implementation_status": "已接入遊戲執行器；自動測試覆蓋能力觸發與適用範圍"
     },
     {
@@ -346,7 +346,7 @@
       "id": "wasteful_driver",
       "name": "猛踩油門",
       "trigger": "本人駕駛",
-      "effect": "有實際前進時，該次汽油成本額外增加 1。",
+      "effect": "每次行車額外消耗 1 體力。",
       "implementation_status": "已接入遊戲執行器；自動測試覆蓋能力觸發與適用範圍"
     },
     {
@@ -415,8 +415,8 @@
     {
       "id": "distracted",
       "name": "搜索粗心",
-      "trigger": "本人領取搜索廢料獎勵",
-      "effect": "獲得的廢料減少 1，最低 0。",
+      "trigger": "本人領取搜索信用點獎勵",
+      "effect": "獲得的信用點減少 1，最低 0。",
       "implementation_status": "已接入遊戲執行器；自動測試覆蓋能力觸發與適用範圍"
     },
     {

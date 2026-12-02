@@ -19,7 +19,7 @@ export function installTraits(Game,{clamp,display,clone}){
   if(p.profession==='historian'&&f.includes('book')&&this.s.history.length)add('historian','交叉比對既有史料');
   if(p.profession==='diplomat'&&c.dialogue&&c.npc&&!['敵對','掠奪'].includes(c.npc.attitude))add('diplomat','交換情報 · 5 分鐘');
   if(p.profession==='performer'&&this.s.performerReady?.includes(p.id)&&this.s.storyStop!==this.s.stop&&this.alive().some(q=>q.id!==p.id&&!q.asleep&&q.st<q.maxSt))add('performer','講述旅途故事 · 同伴體力 +1');
-  if(c.event.options?.length){if(p.profession==='engineer'&&f.includes('machine'))add('engineer','修復設施 · 2 廢料、10 分鐘');if(p.profession==='hacker'&&f.includes('electronic_lock'))add('hacker','繞過電子門禁 · 5 分鐘');if(p.profession==='locksmith'&&f.includes('mechanical_lock'))add('locksmith','巧手開鎖 · 5 分鐘');if(p.profession==='electrician'&&f.includes('electric'))add('electrician','隔離電源 · 5 分鐘');if(p.profession==='demolition'&&f.includes('explosive'))add('demolition','拆除引信 · 5 分鐘；失敗受 3 傷害');}
+  if(c.event.options?.length){if(p.profession==='engineer'&&f.includes('machine'))add('engineer','修復設施 · 2 信用點、10 分鐘');if(p.profession==='hacker'&&f.includes('electronic_lock'))add('hacker','繞過電子門禁 · 5 分鐘');if(p.profession==='locksmith'&&f.includes('mechanical_lock'))add('locksmith','巧手開鎖 · 5 分鐘');if(p.profession==='electrician'&&f.includes('electric'))add('electrician','隔離電源 · 5 分鐘');if(p.profession==='demolition'&&f.includes('explosive'))add('demolition','拆除引信 · 5 分鐘；失敗受 3 傷害');}
   return a;
  };
  Game.prototype.traitAction=function(id){if(!this.traitActions().some(a=>a.id===id))return false;const c=this.s.current,p=this.actor();if(id==='engineer'&&this.s.resources.scrap<2)return false;c.traitsUsed??=[];c.traitsUsed.push(id);

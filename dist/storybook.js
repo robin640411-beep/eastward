@@ -85,7 +85,7 @@ export function rolledNpcVignette(s,npc,favor){
  const pool=[];
  if(!s.current?.storyShared)pool.push({label:'聽對方聊聊來歷與願望 · 5 分鐘',action:'npcStory',style:'special-command'});
  if(!s.current?.intelShared)pool.push({label:'打聽前方公路的風聲 · 5 分鐘',action:'npcIntel',style:'special-command'});
- if(!s.current?.giftedNpc)pool.push({label:'分出 1 廢料結個善緣',action:'npcGift',style:'special-command',disabled:(s.resources?.scrap||0)<1});
+ if(!s.current?.giftedNpc)pool.push({label:'贈予 1 信用點結個善緣',action:'npcGift',style:'special-command',disabled:(s.resources?.scrap||0)<1});
  if(favor&&!s.current?.favorDone)pool.push({label:favor.label,action:'npcFavor',style:'special-command'});
  if(!pool.length)return null;
  return pool[h%pool.length];
@@ -157,13 +157,13 @@ const AUTHOR_NPC_ASIDES=[
  (hero,npc)=>`（外星母艦還在頭頂飄，${npc}卻能淡定地在荒郊野外討生活。有時候連我都懷疑，這本書裡最不適應末日的人其實是${hero}。）`,
  (hero,npc)=>`（看看${npc}那身充滿故事感的打扮，再看看灰頭土臉下車的${hero}——要不是封面已經寫好主角是誰了，我還真想臨時換人寫。）`,
  (hero,npc)=>`（別問我為什麼荒無人煙的公路旁總能剛好遇見${npc}這種怪人；要是整本書只有${hero}一個人對著方向盤發呆，讀者早就睡著了。）`,
- (hero,npc)=>`（我給${npc}設定的身世其實比表面上複雜得多，不過看${hero}那副只想著汽油跟廢料的世俗眼神，大概也沒空深究人家的內心戲。）`
+ (hero,npc)=>`（我給${npc}設定的身世其實比表面上複雜得多，不過看${hero}那副只想著裝備跟信用點的世俗眼神，大概也沒空深究人家的內心戲。）`
 ];
 
 const AUTHOR_SHOP_ASIDES=[
- hero=>`（末日第十年居然還有人堅持擺攤收廢鐵換物資。別深究他的批發貨源是哪來的，問就是我怕${hero}半路餓死特別開的作者後門。）`,
- hero=>`（在沒有消保官的佔領區買東西，沒被當場拔槍洗劫就已經算是五星級好評店家了，希望${hero}掏廢料時懂得感恩。）`,
- hero=>`（我一直覺得廢土商人比外星高等文明還可怕——母艦好歹只會轟炸，商人卻連${hero}褲袋裡最後一塊爛鐵片都能精準榨乾。）`
+ hero=>`（末日第十年居然還有人堅持擺攤收信用點換物資。別深究他的批發貨源是哪來的，問就是我怕${hero}半路餓死特別開的作者後門。）`,
+ hero=>`（在沒有消保官的佔領區買東西，沒被當場拔槍洗劫就已經算是五星級好評店家了，希望${hero}付信用點時懂得感恩。）`,
+ hero=>`（我一直覺得廢土商人比外星高等文明還可怕——母艦好歹只會轟炸，商人卻連${hero}帳戶裡最後一點信用點都能精準榨乾。）`
 ];
 
 const AUTHOR_HAZARD_ASIDES=[
@@ -174,7 +174,7 @@ const AUTHOR_HAZARD_ASIDES=[
 ];
 
 const AUTHOR_COMBAT_ASIDES=[
- hero=>`（大老遠蹲在荒郊廢墟裡埋伏過路破車，搶贏了也不過分到兩塊生鏽鐵片——說真的，這幫傢伙的時薪大概比我寫這本書的稿費還慘。）`,
+ hero=>`（大老遠蹲在荒郊廢墟裡埋伏過路破車，搶贏了也不過分到兩點信用點——說真的，這幫傢伙的時薪大概比我寫這本書的稿費還慘。）`,
  hero=>`（堂堂星際帝國引以為傲的改造生物與巡邏兵，解決問題的方式居然還是撲上來物理互毆；寫到這裡連我都替外星人的科技樹感到臉紅。）`,
  hero=>`（氣氛突然熱血了起來！雖然按照我對${hero}的了解，這場架打起來多半沒什麼英雄史詩感，比較像菜市場搶特價品。）`
 ];
@@ -258,8 +258,8 @@ const BATTLE_ROUND_GENERAL_QUIPS=[
 ];
 
 const BATTLE_WIN_QUIPS=[
- hero=>`（剛打贏就立刻蹲下來熟練地搜刮破銅爛鐵，${hero}這種勤儉持家的拾荒精神真是令我這個作者熱淚盈眶。）`,
- ()=>`（總算打完了！我差點以為這場鬧劇要拖到天亮，趕緊把廢料收一收繼續上路吧。）`,
+ hero=>`（剛打贏就立刻蹲下來熟練地搜刮戰利品，${hero}這種勤儉持家的冒險精神真是令我這個作者熱淚盈眶。）`,
+ ()=>`（總算打完了！我差點以為這場鬧劇要拖到天亮，趕緊把信用點收一收繼續上路吧。）`,
  hero=>`（看著${hero}喘著粗氣站在勝利現場的模樣——雖然狼狽了點，但好歹沒讓我提前完結這本書。）`
 ];
 
@@ -463,7 +463,7 @@ export function storybookEpilogue(s,catalog,display,destinationName,bossName='�
 const MORALITY_QUIPS={
  rob:[
   hero=>`（大白天在公路旁明目張膽打劫路人——${hero}，我本來想把這本書寫成公路救贖文學，結果你硬生生把它玩成了《俠盜獵車手：廢土版》！）`,
-  hero=>`（看著${hero}熟練地把人家兜裡的廢料搜括一空，我都懷疑這傢伙出發前是不是偷偷考過強盜執照。）`
+  hero=>`（看著${hero}熟練地把人家帳戶裡的信用點搜括一空，我都懷疑這傢伙出發前是不是偷偷考過強盜執照。）`
  ],
  steal:[
   hero=>`（順手牽羊還一臉若無其事，${hero}這雙手不去舊時代演魔術師真是太可惜了。）`,

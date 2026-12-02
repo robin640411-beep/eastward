@@ -141,7 +141,7 @@ CATEGORIES = [
                 "intro": "{place}互助補給站由附近倖存者輪流看守，門口寫著「以物易物，不問來歷」，氣氛比大城鎮平和得多。",
                 "options": lambda p: [
                     opt("trade", "與駐點旅人交談交易", [{"op": "npc_interaction", "service": "npc_trade"}], f"{{party}}走向{p}互助補給站的看守者，聊聊近況並看看能換些什麼。"),
-                    opt("donate", "捐出 2 份廢料支援補給站", [{"op": "resource", "key": "scrap", "amount": -2}, {"op": "morality", "delta": 8}, {"op": "heal", "target": "party", "amount": 3}], "{party}留下兩份廢料，看守者感激地替大家包紮了傷口。", [{"resource": "scrap", "minimum": 2}]),
+                    opt("donate", "捐出 2 信用點支援補給站", [{"op": "resource", "key": "scrap", "amount": -2}, {"op": "morality", "delta": 8}, {"op": "heal", "target": "party", "amount": 3}], "{party}贊助了兩點信用點，看守者感激地替大家包紮了傷口。", [{"resource": "scrap", "minimum": 2}]),
                     opt("leave", "點頭致意後離開", [], "{party}揮揮手，繼續向東行駛。"),
                 ],
             },
@@ -180,7 +180,7 @@ CATEGORIES = [
                 "noun": "拋錨旅人",
                 "intro": "{place}停著一輛冒著白煙的破車，車主滿手黑油地敲著水箱蓋，嘴裡不停咒罵著這條見鬼的公路。",
                 "options": lambda p: [
-                    opt("help", "遞出 2 份廢料幫忙應急", [{"op": "resource", "key": "scrap", "amount": -2}, {"op": "morality", "delta": 8}, {"op": "oracle", "table": "supplies"}], "{party}拿出廢料替對方補好管線，對方感激地回贈了一包物資。", [{"resource": "scrap", "minimum": 2}]),
+                    opt("help", "資助 2 信用點幫對方應急修車", [{"op": "resource", "key": "scrap", "amount": -2}, {"op": "morality", "delta": 8}, {"op": "oracle", "table": "supplies"}], "{party}轉給對方兩點信用點買備品修車，對方感激地回贈了一包物資。", [{"resource": "scrap", "minimum": 2}]),
                     opt("talk", "下車打招呼聊聊狀況", [{"op": "npc_interaction", "service": "npc_trade"}], "{party}停在路肩上前寒暄，看看對方有沒有情報或物資可換。"),
                     opt("leave", "自顧不暇，直接開走", [], "{party}沒有停下，留下一陣煙塵。"),
                 ],
@@ -192,7 +192,7 @@ CATEGORIES = [
                 "intro": "{place}傳來斷斷續續的口琴與吉他聲，一名流浪樂手坐在行李箱上彈著戰前的老情歌，腳邊擺著一隻空鐵盒。",
                 "options": lambda p: [
                     opt("listen", "停下來聽完一首曲子（消耗 20 分鐘）", [{"op": "world_minutes", "amount": 20}, {"op": "heal", "target": "party", "amount": 2}, {"op": "npc_interaction", "service": "npc_trade"}], "久違的旋律讓緊繃的神經舒緩下來，一曲終了後雙方聊了起來。"),
-                    opt("tip", "丟進 1 份廢料當打賞", [{"op": "resource", "key": "scrap", "amount": -1}, {"op": "morality", "delta": 5}, {"op": "reveal_history"}], "樂手笑著收下零件，順口唱了一段關於外星登陸那年的民間歌謠。", [{"resource": "scrap", "minimum": 1}]),
+                    opt("tip", "打賞 1 信用點", [{"op": "resource", "key": "scrap", "amount": -1}, {"op": "morality", "delta": 5}, {"op": "reveal_history"}], "樂手笑著收下打賞，順口唱了一段關於外星登陸那年的民間歌謠。", [{"resource": "scrap", "minimum": 1}]),
                     opt("leave", "匆匆駛過", [], "歌聲在車窗外迅速淡去。"),
                 ],
             },
@@ -203,7 +203,7 @@ CATEGORIES = [
                 "intro": "{place}有位拿著雙筒望遠鏡的斥候正記錄遠方的動靜，筆記本裡畫滿了密密麻麻的怪物出沒標記。",
                 "options": lambda p: [
                     opt("talk", "上前攀談交換情報", [{"op": "npc_interaction", "service": "npc_trade"}], "{party}放慢腳步靠近，向斥候打聽前方路段的危險。"),
-                    opt("trade_scrap", "用 2 份廢料換取秘藏補給", [{"op": "resource", "key": "scrap", "amount": -2}, {"op": "oracle", "table": "equipment"}], "斥候收下廢料，從背包深處翻出一件保養良好的裝備交給{party}。", [{"resource": "scrap", "minimum": 2}]),
+                    opt("trade_scrap", "用 2 信用點換取秘藏補給", [{"op": "resource", "key": "scrap", "amount": -2}, {"op": "oracle", "table": "equipment"}], "斥候收下信用點，從背包深處翻出一件保養良好的裝備交給{party}。", [{"resource": "scrap", "minimum": 2}]),
                     opt("leave", "不想惹麻煩，繞道離開", [], "{party}保持距離駛離了這片高地。"),
                 ],
             },
@@ -214,7 +214,7 @@ CATEGORIES = [
                 "intro": "{place}停著一名推著改裝手推車的行腳商販，車斗裡叮叮噹噹掛滿水壺、彈匣、繃帶與小零件。",
                 "options": lambda p: [
                     opt("trade", "停下來看看行腳商販的貨", [{"op": "npc_interaction", "service": "npc_trade"}], "{party}靠邊停下，翻看商販從各地搜羅來的雜貨。"),
-                    opt("leave", "沒打算花廢料，繼續上路", [], "{party}朝商販揮揮手，重新加速。"),
+                    opt("leave", "沒打算花信用點，繼續上路", [], "{party}朝商販揮揮手，重新加速。"),
                 ],
             },
             {
@@ -283,7 +283,7 @@ CATEGORIES = [
                 "noun": "廢車回收場",
                 "intro": "{place}廢車回收場堆滿三層樓高的報廢車殼，在風裡發出金屬摩擦的嘎吱聲，對懂車的人來說這裡簡直是寶庫。",
                 "options": lambda p: [
-                    opt("salvage", "拆解還能用的零件與廢料", [{"op": "resource", "key": "scrap", "amount": 3}, {"op": "world_minutes", "amount": 30}], "{party}揮汗拆下一批完好的鋼板與螺絲。"),
+                    opt("salvage", "搜查車內置物箱找出信用晶片", [{"op": "resource", "key": "scrap", "amount": 3}, {"op": "world_minutes", "amount": 30}], "{party}在幾輛車廂裡翻出還能兌換的信用晶片。"),
                     opt("repair", "順手用現場材料補強車體", [{"op": "heal", "target": "vehicle", "amount": 5}, {"op": "stamina_cost", "amount": 2}], "{party}找來厚鐵板焊在車身上，車況明顯好轉。"),
                     opt("leave", "不想浪費時間，離開", [], "{party}繞過碎玻璃堆繼續前進。"),
                 ],
@@ -385,7 +385,7 @@ CATEGORIES = [
                 "noun": "劫匪路障",
                 "intro": "前方路面被人用{place}堵死，幾名蒙面劫匪舉著土製步槍從兩側土坡鑽出，敲著車頭吼道：「留下過路費，不然車和命都留下！」",
                 "options": lambda p: [
-                    opt("pay", "交出 3 份廢料買路", [{"op": "resource", "key": "scrap", "amount": -3}], "{party}把廢料丟出窗外，劫匪冷笑著拉開路障放行。", [{"resource": "scrap", "minimum": 3}]),
+                    opt("pay", "交出 3 信用點買路", [{"op": "resource", "key": "scrap", "amount": -3}], "{party}轉出過路信用點，劫匪冷笑著拉開路障放行。", [{"resource": "scrap", "minimum": 3}]),
                     opt("fight", "拔出武器正面擊退劫匪", [{"op": "combat", "mode": "character"}], "{party}推開車門迎戰這群公路劫匪！"),
                     opt("escape", "猛打方向盤強行衝出包圍", [{"op": "attempt_escape", "mode": "vehicle"}], "{party}把油門踩到底，試圖衝破路障！"),
                 ],
@@ -424,9 +424,9 @@ CATEGORIES = [
                 "artRef": "road_052", "building": False, "npc": False, "polarity": "bad",
                 "places": ["鏽蝕", "塗鴉", "鐵門", "私設", "武裝", "荒橋", "峽谷", "鐵道", "山道", "廢城"],
                 "noun": "私設收費站",
-                "intro": "{place}私設收費站掛著骷髏旗，幾個叼著菸的幫派打手擋在升降桿前：「過去這條線，要麼留下廢料過路費，要麼留下車胎！」",
+                "intro": "{place}私設收費站掛著骷髏旗，幾個叼著菸的幫派打手擋在升降桿前：「過去這條線，要麼留下信用點過路費，要麼留下車胎！」",
                 "options": lambda p: [
-                    opt("pay_scrap", "交出 3 份廢料花錢消災", [{"op": "resource", "key": "scrap", "amount": -3}], "{party}忍氣吞聲丟出三份廢料，升降桿這才慢吞吞升起。", [{"resource": "scrap", "minimum": 3}]),
+                    opt("pay_scrap", "交出 3 信用點花錢消災", [{"op": "resource", "key": "scrap", "amount": -3}], "{party}忍氣吞聲付了三點信用點，升降桿這才慢吞吞升起。", [{"resource": "scrap", "minimum": 3}]),
                     opt("fight", "掀翻收費站硬闖過去", [{"op": "combat", "mode": "character"}], "{party}拒絕向地頭蛇低頭，直接開戰！"),
                     opt("detour", "調頭繞行顛簸偏僻小路", [{"op": "travel_cost", "hull": 2}], "{party}懶得跟這群流氓糾纏，繞遠路避開了收費站。"),
                 ],
@@ -448,7 +448,7 @@ CATEGORIES = [
                 "intro": "{place}衝出一輛裝著鐵撞角的拆車改裝車，車斗上的武裝分子正揮舞鐵鉤，企圖鉤住車尾強行逼停拆車！",
                 "options": lambda p: [
                     opt("fight", "進入高速車輛攻防戰", [{"op": "combat", "mode": "vehicle"}], "{party}猛打方向盤躲開鐵鉤，與拆車掠奪隊展開高速對決！"),
-                    opt("bribe", "甩出 2 份廢料引開他們", [{"op": "resource", "key": "scrap", "amount": -2}], "{party}把一袋零件廢料甩出車外，掠奪匪徒立刻急煞搶貨，趁機脫身。", [{"resource": "scrap", "minimum": 2}]),
+                    opt("bribe", "甩出 2 信用點引開他們", [{"op": "resource", "key": "scrap", "amount": -2}], "{party}把裝著信用晶片的錢袋甩出車外，掠奪匪徒立刻急煞搶錢，趁機脫身。", [{"resource": "scrap", "minimum": 2}]),
                 ],
             },
             {
@@ -716,7 +716,7 @@ CATEGORIES = [
                 "intro": "橫跨前方的{place}大橋在十年前的轟炸中攔腰折斷，裸露鋼筋在風裡低鳴，車隊只能尋找其他過河辦法。",
                 "options": lambda p: [
                     opt("detour", "沿顛簸河岸便道繞遠路", [{"op": "travel_cost", "hull": 3}, {"op": "world_minutes", "amount": 40}], "{party}調轉車頭順著顛簸河岸繞了一大圈，終於回到對岸主路。"),
-                    opt("bridge", "用廢料臨時鋪木板硬過窄墩", [{"op": "resource", "key": "scrap", "amount": -2}, {"op": "stamina_cost", "amount": 2}], "{party}汗流浹背搭出臨時跳板，驚險把車開過斷口。", [{"resource": "scrap", "minimum": 2}]),
+                    opt("bridge", "花 2 信用點向渡口工班租跳板過橋", [{"op": "resource", "key": "scrap", "amount": -2}, {"op": "stamina_cost", "amount": 2}], "{party}付了兩點信用點租來厚鋼跳板，驚險把車開過斷口。", [{"resource": "scrap", "minimum": 2}]),
                 ],
             },
             {
@@ -735,7 +735,7 @@ CATEGORIES = [
                 "noun": "爆胎危機",
                 "intro": "「砰！」一聲悶響，車輪壓過藏在灰塵裡的{place}，方向盤猛地往右一扯，右前輪瞬間癟了下去！",
                 "options": lambda p: [
-                    opt("patch", "用 1 份廢料補胎換備胎", [{"op": "resource", "key": "scrap", "amount": -1}, {"op": "world_minutes", "amount": 30}], "{party}支起千斤頂手腳麻利地換好輪胎。", [{"resource": "scrap", "minimum": 1}]),
+                    opt("patch", "耗費 1 信用點購買補胎包換胎", [{"op": "resource", "key": "scrap", "amount": -1}, {"op": "world_minutes", "amount": 30}], "{party}支起千斤頂手腳麻利地補好輪胎。", [{"resource": "scrap", "minimum": 1}]),
                     opt("limp", "沒有材料，硬撐著慢開磨損底盤", [{"op": "damage", "target": "vehicle", "amount": 4}, {"op": "world_minutes", "amount": 40}], "輪框一路磨出火星，車況又掉了一截。"),
                 ],
             },
@@ -765,7 +765,7 @@ CATEGORIES = [
                 "noun": "車輛突發故障",
                 "intro": "引擎蓋下忽然傳來不祥的金屬敲擊聲，原來是{place}！要是不趁現在處理，車子隨時可能半路拋錨。",
                 "options": lambda p: [
-                    opt("fix", "花 1 份廢料徹底修好", [{"op": "resource", "key": "scrap", "amount": -1}, {"op": "heal", "target": "vehicle", "amount": 3}, {"op": "world_minutes", "amount": 25}], "{party}掀開引擎蓋敲敲打打，把毛病徹底排除，車況反而更順了。", [{"resource": "scrap", "minimum": 1}]),
+                    opt("fix", "花 1 信用點購買備品徹底修好", [{"op": "resource", "key": "scrap", "amount": -1}, {"op": "heal", "target": "vehicle", "amount": 3}, {"op": "world_minutes", "amount": 25}], "{party}掀開引擎蓋換上備用零件，把毛病徹底排除，車況反而更順了。", [{"resource": "scrap", "minimum": 1}]),
                     opt("patch", "只靠手邊工具勉強應急（消耗 1 點體力）", [{"op": "stamina_cost", "amount": 1}, {"op": "damage", "target": "vehicle", "amount": 2}], "{party}拿鐵絲臨時綁牢，勉強還能繼續開。"),
                 ],
             },
@@ -983,7 +983,7 @@ CATEGORIES = [
                 "intro": "路肩岩縫長出一叢散發溫熱微光的{place}共鳴晶簇，靠近時腦海裡的疲憊竟然像被溫水沖淡了一樣。",
                 "options": lambda p: [
                     opt("meditate", "靠在車旁吸收共鳴能量（消耗 20 分鐘）", [{"op": "world_minutes", "amount": 20}, {"op": "heal", "target": "party", "amount": 4}], "柔和的光暈包裹著{party}，傷勢與疲勞都減輕了不少。"),
-                    opt("harvest", "敲下一塊晶體當作交易廢料", [{"op": "resource", "key": "scrap", "amount": 3}], "{party}小心敲下幾塊閃亮結晶收進背包。"),
+                    opt("harvest", "敲下一塊晶體兌換成信用點", [{"op": "resource", "key": "scrap", "amount": 3}], "{party}小心敲下幾塊高價閃亮結晶折算成信用點收好。"),
                 ],
             },
             {
@@ -1063,7 +1063,7 @@ CATEGORIES = [
                 "intro": "{place}蜷縮著一名發高燒的旅人，額頭燙得嚇人，顫抖著伸出手懇求分給他一份藥品救命。",
                 "options": lambda p: [
                     opt("give", "慷慨贈送 1 份藥品", [{"op": "resource", "key": "medicine", "amount": -1}, {"op": "morality", "delta": 12}, {"op": "oracle", "table": "equipment"}], "旅人服下藥後氣色漸穩，將自己珍藏的一件裝備硬塞給{party}作為報答。", [{"resource": "medicine", "minimum": 1}]),
-                    opt("rob", "趁他虛弱搜刮他的口袋", [{"op": "morality", "delta": -15}, {"op": "resource", "key": "scrap", "amount": 3}], "{party}翻走了對方僅存的廢料，連頭都沒回。"),
+                    opt("rob", "趁他虛弱搜刮他的口袋", [{"op": "morality", "delta": -15}, {"op": "resource", "key": "scrap", "amount": 3}], "{party}搜走了對方僅存的信用點，連頭都沒回。"),
                     opt("leave", "藥品緊缺，婉拒離開", [{"op": "morality", "delta": -2}], "{party}低聲致歉後轉身上車。"),
                 ],
             },
@@ -1073,9 +1073,9 @@ CATEGORIES = [
                 "noun": "斷軸求援家庭",
                 "intro": "{place}停著一輛底盤斷裂的舊休旅車，車主焦急地揮著扳手求援，後座還坐著兩名滿臉灰塵的旅伴。",
                 "options": lambda p: [
-                    opt("share", "分出 3 份廢料幫他們焊補脫困", [{"op": "resource", "key": "scrap", "amount": -3}, {"op": "morality", "delta": 10}, {"op": "resource", "key": "medicine", "amount": 2}], "車主連聲道謝，拿出車上的急救藥箱回贈{party}。", [{"resource": "scrap", "minimum": 3}]),
-                    opt("extort", "趁機敲竹槓收重金才肯借工具", [{"op": "resource", "key": "scrap", "amount": 4}, {"op": "morality", "delta": -10}], "對方為了借用工具搶修，只好咬牙掏出家當抵帳。"),
-                    opt("leave", "材料也不寬裕，直接開走", [], "{party}默默踩下油門駛過。"),
+                    opt("share", "資助 3 信用點幫他們請工班脫困", [{"op": "resource", "key": "scrap", "amount": -3}, {"op": "morality", "delta": 10}, {"op": "resource", "key": "medicine", "amount": 2}], "車主連聲道謝，拿出車上的急救藥箱回贈{party}。", [{"resource": "scrap", "minimum": 3}]),
+                    opt("extort", "趁機敲竹槓收重金才肯借工具", [{"op": "resource", "key": "scrap", "amount": 4}, {"op": "morality", "delta": -10}], "對方為了借用工具搶修，只好咬牙掏出信用點抵帳。"),
+                    opt("leave", "手頭也不寬裕，直接開走", [], "{party}默默踩下油門駛過。"),
                 ],
             },
             {
@@ -1084,7 +1084,7 @@ CATEGORIES = [
                 "noun": "黑市走私客",
                 "intro": "{place}停著一輛沒掛牌照的廂型車，一名戴著墨鏡的走私客壓低聲音問道：「想不想低價收一批『來路不明』的好貨？」",
                 "options": lambda p: [
-                    opt("buy", "花 3 份廢料買下走私裝備", [{"op": "resource", "key": "scrap", "amount": -3}, {"op": "morality", "delta": -6}, {"op": "oracle", "table": "equipment"}], "{party}不問出處完成了這筆見不得光的交易。", [{"resource": "scrap", "minimum": 3}]),
+                    opt("buy", "花 3 信用點買下走私裝備", [{"op": "resource", "key": "scrap", "amount": -3}, {"op": "morality", "delta": -6}, {"op": "oracle", "table": "equipment"}], "{party}不問出處完成了這筆見不得光的交易。", [{"resource": "scrap", "minimum": 3}]),
                     opt("refuse", "拒絕黑貨並勸他收手", [{"op": "morality", "delta": 4}], "走私客嗤笑一聲關上車門，雙方各自離去。"),
                     opt("rob", "黑吃黑直接搶走他的貨", [{"op": "morality", "delta": -14}, {"op": "combat", "mode": "character"}], "{party}拔出武器打算連貨帶人一起吞下！"),
                 ],
@@ -1096,7 +1096,7 @@ CATEGORIES = [
                 "intro": "路旁木架上放著一只印有「{place}」的物資箱，顯然是附近弱勢聚落約好來取的救命物資，四周目前沒人看守。",
                 "options": lambda p: [
                     opt("steal", "管不了那麼多，整箱搬上車", [{"op": "morality", "delta": -14}, {"op": "oracle", "table": "supplies"}, {"op": "resource", "key": "medicine", "amount": 1}], "{party}把救命物資全數搜刮上車，心裡沉甸甸的。"),
-                    opt("add", "不但不拿，還多留 1 份廢料幫忙", [{"op": "resource", "key": "scrap", "amount": -1}, {"op": "morality", "delta": 10}], "{party}在箱子旁多放了一份零件，祝願來取貨的人平安。", [{"resource": "scrap", "minimum": 1}]),
+                    opt("add", "不但不拿，還多留 1 信用點幫忙", [{"op": "resource", "key": "scrap", "amount": -1}, {"op": "morality", "delta": 10}], "{party}在箱子裡多塞了一點信用點，祝願來取貨的人平安。", [{"resource": "scrap", "minimum": 1}]),
                     opt("leave", "原封不動留在原地", [{"op": "morality", "delta": 3}], "{party}克制住念頭，轉身離開。"),
                 ],
             },
@@ -1106,7 +1106,7 @@ CATEGORIES = [
                 "noun": "逃亡通緝犯",
                 "intro": "{place}衝出一名氣喘吁吁、滿臉泥灰的逃亡者，聲稱自己被腐敗治安隊誣陷，懇求{hero}載他一程或給點藏身物資。",
                 "options": lambda p: [
-                    opt("help", "給他 2 份廢料助他逃亡", [{"op": "resource", "key": "scrap", "amount": -2}, {"op": "morality", "delta": 5}, {"op": "reveal_history"}], "對方感激涕零，臨走前說出了一個關於東方封鎖線的秘密。", [{"resource": "scrap", "minimum": 2}]),
+                    opt("help", "給他 2 信用點助他逃亡", [{"op": "resource", "key": "scrap", "amount": -2}, {"op": "morality", "delta": 5}, {"op": "reveal_history"}], "對方感激涕零，臨走前說出了一個關於東方封鎖線的秘密。", [{"resource": "scrap", "minimum": 2}]),
                     opt("talk", "先仔細盤問他的來歷", [{"op": "npc_interaction", "service": "npc_trade"}], "{party}決定先聽聽這名逃亡者的說詞再作打算。"),
                     opt("leave", "不想捲入是非，立刻開走", [], "{party}關上車窗迅速駛離。"),
                 ],
@@ -1127,8 +1127,8 @@ CATEGORIES = [
                 "noun": "物資爭執",
                 "intro": "{place}有兩名旅人為了一箱乾淨零件與急救品爭得面紅耳赤，眼看雙方就要拔刀見血！",
                 "options": lambda p: [
-                    opt("mediate", "出面調停並分出 1 份廢料平息爭端", [{"op": "resource", "key": "scrap", "amount": -1}, {"op": "morality", "delta": 10}, {"op": "npc_interaction", "service": "npc_trade"}], "雙方在{party}勸說下收起武器，其中一人主動上前致謝並願意交談。", [{"resource": "scrap", "minimum": 1}]),
-                    opt("steal", "趁兩人扭打時偷偷抱走物資箱", [{"op": "morality", "delta": -12}, {"op": "resource", "key": "scrap", "amount": 4}], "{party}神不知鬼不覺把那箱零件拎上車揚長而去。"),
+                    opt("mediate", "出面調停並分出 1 信用點平息爭端", [{"op": "resource", "key": "scrap", "amount": -1}, {"op": "morality", "delta": 10}, {"op": "npc_interaction", "service": "npc_trade"}], "雙方在{party}勸說下收起武器，其中一人主動上前致謝並願意交談。", [{"resource": "scrap", "minimum": 1}]),
+                    opt("steal", "趁兩人扭打時偷偷抱走物資箱", [{"op": "morality", "delta": -12}, {"op": "resource", "key": "scrap", "amount": 4}], "{party}神不知鬼不覺把那箱財物拎上車揚長而去。"),
                     opt("leave", "別插手別人家的紛爭", [], "{party}繞過爭執現場繼續趕路。"),
                 ],
             },
@@ -1139,7 +1139,7 @@ CATEGORIES = [
                 "intro": "{place}聚集了一批照顧老弱的民間志工，物資捉襟見肘，卻仍堅持替路過的旅人提供免費熱水。",
                 "options": lambda p: [
                     opt("donate_med", "捐出 1 份藥品支援營地", [{"op": "resource", "key": "medicine", "amount": -1}, {"op": "morality", "delta": 12}, {"op": "heal", "target": "party", "amount": 4}], "志工感動得眼眶泛紅，替{party}徹底整理傷口並送上祝福。", [{"resource": "medicine", "minimum": 1}]),
-                    opt("donate_scrap", "捐出 2 份廢料幫忙修補帳棚", [{"op": "resource", "key": "scrap", "amount": -2}, {"op": "morality", "delta": 8}], "營地的破洞總算補了起來，{party}帶著滿心踏實上路。", [{"resource": "scrap", "minimum": 2}]),
+                    opt("donate_scrap", "捐出 2 信用點支援營地經費", [{"op": "resource", "key": "scrap", "amount": -2}, {"op": "morality", "delta": 8}], "志工收下善款添購帆布修補破洞，{party}帶著滿心踏實上路。", [{"resource": "scrap", "minimum": 2}]),
                     opt("leave", "道謝喝口熱水後上路", [], "{party}喝完熱水，揮別志工繼續向東。"),
                 ],
             },
@@ -1157,7 +1157,7 @@ CATEGORIES = [
                 "noun": "民兵檢查站",
                 "intro": "{place}民兵檢查站拉起了拒馬，幾名戴著紅臂章的治安隊員舉手示意停車：「例行臨檢！熄火，出示車上物資！」",
                 "options": lambda p: [
-                    opt("comply", "配合受檢並繳納 1 份廢料通行費", [{"op": "resource", "key": "scrap", "amount": -1}, {"op": "morality", "delta": 3}], "民兵核對完畢，敬了個不怎麼標準的禮便放行了。", [{"resource": "scrap", "minimum": 1}]),
+                    opt("comply", "配合受檢並繳納 1 信用點通行費", [{"op": "resource", "key": "scrap", "amount": -1}, {"op": "morality", "delta": 3}], "民兵核對完畢，敬了個不怎麼標準的禮便放行了。", [{"resource": "scrap", "minimum": 1}]),
                     opt("bluff", "憑口才周旋免去通行費", [check_eff("psyche", 55, [], [{"op": "resource_loss", "key": "scrap", "amount": 2}])], "{party}鎮定地向隊長說明這趟東行的正當理由。"),
                     opt("break", "拒檢！強行硬闖檢查站", [{"op": "morality", "delta": -15}, {"op": "combat", "mode": "character"}], "哨聲大作！治安隊員舉槍攔截，現場立刻爆發槍戰！"),
                 ],
@@ -1179,7 +1179,7 @@ CATEGORIES = [
                 "intro": "{place}站著一名披著長風衣的賞金獵人，手裡捏著一疊通緝畫像，鷹隼般的目光來回掃視著車內每張臉孔。",
                 "options": lambda p: [
                     opt("talk", "鎮定下車與賞金獵人周旋", [{"op": "npc_interaction", "service": "npc_trade"}], "{party}坦然推開車門，看看這位獵人究竟在找誰。"),
-                    opt("bribe", "塞給他 2 份廢料打聽通緝情報", [{"op": "resource", "key": "scrap", "amount": -2}, {"op": "reveal_history"}], "獵人收下廢料，冷冷吐露了幾條關於治安勢力的內幕。", [{"resource": "scrap", "minimum": 2}]),
+                    opt("bribe", "塞給他 2 信用點打聽通緝情報", [{"op": "resource", "key": "scrap", "amount": -2}, {"op": "reveal_history"}], "獵人收下信用點，冷冷吐露了幾條關於治安勢力的內幕。", [{"resource": "scrap", "minimum": 2}]),
                     opt("fight", "先下手為強解決這傢伙", [{"op": "morality", "delta": -14}, {"op": "combat", "mode": "character"}], "{party}不想留後患，搶先拔出武器開火！"),
                 ],
             },
@@ -1190,7 +1190,7 @@ CATEGORIES = [
                 "intro": "{place}宵禁巡邏隊的探照燈在公路上來回掃射，擴音器不斷重複著「非特許車輛立即停靠接受盤問」！",
                 "options": lambda p: [
                     opt("wait", "熄燈靠邊裝作廢棄車輛（消耗 35 分鐘）", [{"op": "world_minutes", "amount": 35}], "{party}躲在陰影裡一動不動，直到巡邏車尾燈消失在彎道後。"),
-                    opt("bribe", "交出 2 份廢料換取臨時通行證", [{"op": "resource", "key": "scrap", "amount": -2}], "巡邏隊長滿意地收下零件袋，隨手簽了張皺巴巴的通行條。", [{"resource": "scrap", "minimum": 2}]),
+                    opt("bribe", "交出 2 信用點換取臨時通行證", [{"op": "resource", "key": "scrap", "amount": -2}], "巡邏隊長滿意地收下賄款，隨手簽了張皺巴巴的通行條。", [{"resource": "scrap", "minimum": 2}]),
                     opt("escape", "直接踩油門甩掉巡邏車", [{"op": "morality", "delta": -8}, {"op": "attempt_escape", "mode": "vehicle"}], "{party}猛踩油門衝出探照燈範圍！"),
                 ],
             },
@@ -1200,7 +1200,7 @@ CATEGORIES = [
                 "noun": "勢力過境稅站",
                 "intro": "{place}在這裡設立了正規過境站，雖然要收點過路費，但據說能保這一段路免受匪徒騷擾。",
                 "options": lambda p: [
-                    opt("pay", "繳交 2 份廢料換取平安護送", [{"op": "resource", "key": "scrap", "amount": -2}, {"op": "morality", "delta": 4}, {"op": "heal", "target": "vehicle", "amount": 2}], "守衛替車胎打了氣並指引最安全的路況。", [{"resource": "scrap", "minimum": 2}]),
+                    opt("pay", "繳交 2 信用點換取平安護送", [{"op": "resource", "key": "scrap", "amount": -2}, {"op": "morality", "delta": 4}, {"op": "heal", "target": "vehicle", "amount": 2}], "守衛替車胎打了氣並指引最安全的路況。", [{"resource": "scrap", "minimum": 2}]),
                     opt("detour", "改走未維護的顛簸繞行便道", [{"op": "travel_cost", "hull": 2}], "{party}不想繳稅，選擇走碎石便道繞開收費區。"),
                 ],
             },
@@ -1218,7 +1218,7 @@ CATEGORIES = [
                 "artRef": "road_030", "building": False, "npc": False, "polarity": "neutral",
                 "places": ["佈告欄", "電線桿", "加油站牆", "橋柱", "鐵門上", "候車亭", "路牌背面", "驛站門口", "貨櫃側", "市場入口"],
                 "noun": "通緝令公告",
-                "intro": "{place}貼滿了最新一批公路通緝令，上面列著幾個臭名昭彰的劫匪頭目與高額廢料懸賞。",
+                "intro": "{place}貼滿了最新一批公路通緝令，上面列著幾個臭名昭彰的劫匪頭目與高額信用點懸賞。",
                 "options": lambda p: [
                     opt("hunt", "順路去附近清剿其中一名懸賞劫匪", [{"op": "morality", "delta": 10}, {"op": "combat", "mode": "character"}], "{party}循著公告上的線索找到了劫匪窩點，拔出武器替公路除害！"),
                     opt("read", "記下通緝犯長相以免吃虧", [{"op": "reveal_history"}], "{party}把幾個危險人物的特徵記在心裡，繼續上路。"),
@@ -1249,10 +1249,10 @@ CATEGORIES = [
                 "artRef": "road_066", "building": False, "npc": False, "polarity": "bad",
                 "places": ["稅吏幫", "偽裝巡警", "冒牌民兵", "黑警殘黨", "勒索哨站", "假檢疫官", "偽造路政隊", "假安全官", "腐敗稽查員", "黑哨隊"],
                 "noun": "腐敗稽查勒索",
-                "intro": "幾名穿著拼湊制服的{place}攔下車頭，嘴上喊著維護秩序，眼神卻直勾勾盯著後車廂裡的廢料與裝備！",
+                "intro": "幾名穿著拼湊制服的{place}攔下車頭，嘴上喊著維護秩序，眼神卻直勾勾盯著車隊的信用點與裝備！",
                 "options": lambda p: [
                     opt("expose", "拆穿這群冒牌貨並開打", [{"op": "morality", "delta": 8}, {"op": "combat", "mode": "character"}], "被戳破謊言的冒牌貨惱羞成怒，雙方立刻交火！"),
-                    opt("pay", "塞 2 份廢料打發走這群蛀蟲", [{"op": "resource", "key": "scrap", "amount": -2}], "對方嘿嘿一笑收起廢料，隨手揮開路障。", [{"resource": "scrap", "minimum": 2}]),
+                    opt("pay", "塞 2 信用點打發走這群蛀蟲", [{"op": "resource", "key": "scrap", "amount": -2}], "對方嘿嘿一笑收下信用點，隨手揮開路障。", [{"resource": "scrap", "minimum": 2}]),
                 ],
             },
         ],
@@ -1340,11 +1340,11 @@ CATEGORIES = [
             },
             {
                 "artRef": "road_021", "building": False, "npc": False, "polarity": "good",
-                "places": ["高強度鋼板", "軍規零件箱", "完整工具牆", "精品五金櫃", "未拆封改裝件", "精密軸承箱", "合金廢料堆", "焊接耗材箱", "航太鋁材", "舊工廠庫存"],
-                "noun": "頂級廢料寶藏",
-                "intro": "誰能想到這片荒蕪路邊居然堆著一批{place}？在這個時代，這些東西可比黃金硬通貨還值錢！",
+                "places": ["加密金庫箱", "商會結算匣", "舊銀行保險箱", "驛站營收箱", "黑市交易箱", "裝甲運鈔盒", "懸賞結算袋", "商隊小金庫", "貴賓儲值匣", "秘藏信用箱"],
+                "noun": "無主信用金庫",
+                "intro": "誰能想到這片荒蕪路邊居然藏著一只還沒被領走的{place}？在這個時代，裡頭滿滿的通用信用點就是最硬的通行貨幣！",
                 "options": lambda p: [
-                    opt("collect", "全部搬上後車廂", [{"op": "resource", "key": "scrap", "amount": 6}], "{party}喜滋滋地收進六份優質廢料，夠買不少好貨了。"),
+                    opt("collect", "全數轉入車隊帳戶", [{"op": "resource", "key": "scrap", "amount": 6}], "{party}喜滋滋地進帳六點信用點，夠在沿途驛站買不少好貨了。"),
                 ],
             },
             {
