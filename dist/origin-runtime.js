@@ -9,21 +9,25 @@ function prologueSnarkChance(seed,pageIdx){
  return ((h>>>0)%100)<45;
 }
 
+let ORIGIN_ITEMS={};
 export function originPages(g){
  const p=g.s.party.find(p=>p.id===g.s.protagonistId)||g.s.party[0],o=p?.origin;
  if(!o)return [];
  const v=g.vehicleStats(),dest=destinationAt(g.s).name,seed=g.s.seed||1;
+ const gearNames=[p.gear?.武器,p.gear?.防具,p.gear?.配件].map(id=>ORIGIN_ITEMS[id]?.name).filter(Boolean).join(' · ');
+ const gearNote=gearNames?`\n隨身行頭：${gearNames}`:'';
  const pastQuip=prologueSnarkChance(seed,0)?`\n\n${authorProloguePast(p,g.d.catalog)}`:'';
  const motiveQuip=prologueSnarkChance(seed,1)?`\n\n${authorPrologueMotive(p,dest)}`:'';
  const vehicleQuip=prologueSnarkChance(seed,2)?`\n\n${authorPrologueVehicle(p,v)}`:'';
  return [
   {title:`背景 · ${o.past.title}`,text:`${o.past.text}${pastQuip}`},
   {title:`動機 · ${o.motive.title}`,text:`${o.motive.text}${motiveQuip}`},
-  {title:`座駕 · ${v.name}`,text:`${p.name}清點著這輛「${v.name}」的家當：${v.seats} 席座艙 · 車況 ${g.s.vehicle.hp} / ${g.s.vehicle.maxHp}\n裝甲 ${v.armor} · ${v.weapon.name}（傷害加成 +${v.weapon.bonus}）\n車體還能改裝 ${v.limit-v.used} 次。${p.name}就帶著這點少得可憐的本錢，準備發動引擎前往${dest}。${vehicleQuip}`}
+  {title:`座駕 · ${v.name}`,text:`${p.name}清點著這輛「${v.name}」的家當：${v.seats} 席座艙 · 車況 ${g.s.vehicle.hp} / ${g.s.vehicle.maxHp}\n裝甲 ${v.armor} · ${v.weapon.name}（傷害加成 +${v.weapon.bonus}）${gearNote}\n車體還能改裝 ${v.limit-v.used} 次。${p.name}就帶著這身行頭與本錢，準備發動引擎前往${dest}。${vehicleQuip}`}
  ];
 }
 
-export function installOrigins(Game){
+export function installOrigins(Game,{ITEMS={}}={}){
+ ORIGIN_ITEMS=ITEMS;
  const random=Game.prototype.startRandom;
  Game.prototype.startRandom=function(seed,totalKm){
   const s=random.call(this,seed,totalKm),p=s.party[0],pastRoll=this.roll(100),motiveRoll=this.roll(100),vehicleRoll=this.roll(10);

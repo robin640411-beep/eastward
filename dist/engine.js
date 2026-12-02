@@ -97,6 +97,65 @@ export const JOB_BONUSES={
  electrician:{defense:1},
  performer:{psyche:1,speed:1}
 };
+export const JOB_STARTING_GEAR=Object.freeze({
+ driver:{武器:'pistol',防具:'leather_jacket',hi武器:'shotgun',hi防具:'nomad_mantle'},
+ mechanic:{武器:'crowbar',防具:'leather_jacket',hi武器:'plasma_cutter',hi防具:'scrap_plate'},
+ medic:{武器:'pistol',防具:'hazmat',hi武器:'crossbow',hi防具:'aegis_coat'},
+ soldier:{武器:'shotgun',防具:'vest',hi武器:'amber_rifle',hi防具:'riot_suit'},
+ scout:{武器:'crossbow',防具:'nomad_mantle',hi武器:'rail_sniper',hi防具:'stealth_cloak'},
+ merchant:{武器:'pistol',防具:'coat',hi武器:'shotgun',hi防具:'vest'},
+ scavenger:{武器:'machete',防具:'coat',hi武器:'crowbar',hi防具:'leather_jacket'},
+ engineer:{武器:'crowbar',防具:'vest',hi武器:'plasma_cutter',hi防具:'exo_frame'},
+ researcher:{武器:'arc_baton',防具:'hazmat',hi武器:'amber_rifle',hi防具:'aegis_coat'},
+ hacker:{武器:'pistol',防具:'stealth_cloak',hi武器:'amber_rifle',hi防具:'stealth_cloak'},
+ hunter:{武器:'crossbow',防具:'leather_jacket',hi武器:'rail_sniper',hi防具:'nomad_mantle'},
+ guard:{武器:'club',防具:'riot_suit',hi武器:'shotgun',hi防具:'scrap_plate'},
+ courier:{武器:'machete',防具:'leather_jacket',hi武器:'crossbow',hi防具:'nomad_mantle'},
+ diplomat:{武器:'pistol',防具:'coat',hi武器:'pistol',hi防具:'vest'},
+ historian:{武器:'club',防具:'coat',hi武器:'pistol',hi防具:'nomad_mantle'},
+ locksmith:{武器:'crowbar',防具:'leather_jacket',hi武器:'machete',hi防具:'stealth_cloak'},
+ demolition:{武器:'shotgun',防具:'scrap_plate',hi武器:'plasma_cutter',hi防具:'exo_frame'},
+ chemist:{武器:'machete',防具:'hazmat',hi武器:'arc_baton',hi防具:'aegis_coat'},
+ electrician:{武器:'arc_baton',防具:'vest',hi武器:'plasma_cutter',hi防具:'riot_suit'},
+ performer:{武器:'machete',防具:'nomad_mantle',hi武器:'vibro_blade',hi防具:'stealth_cloak'}
+});
+export const RACE_STARTING_ACCESSORY=Object.freeze({
+ human:'silver_locket',
+ alien:'emp_module',
+ mutant:'bandolier',
+ synth:'tools',
+ uplift:'booster_boots',
+ chitin:'bandolier',
+ mycelial:'med_scanner',
+ crystal:'charm',
+ amphibian:'lucky_dice',
+ mimic:'lucky_dice',
+ symbiote:'med_scanner',
+ lumen:'charm'
+});
+const RACE_HIGH_ACCESSORY=Object.freeze({
+ human:'silver_locket',
+ alien:'amber_core',
+ mutant:'bandolier',
+ synth:'emp_module',
+ uplift:'booster_boots',
+ chitin:'bandolier',
+ mycelial:'auto_injector',
+ crystal:'amber_core',
+ amphibian:'lucky_dice',
+ mimic:'booster_boots',
+ symbiote:'auto_injector',
+ lumen:'amber_core'
+});
+export function startingGearFor(race,profession,highTier=false){
+ const jg=JOB_STARTING_GEAR[profession]||JOB_STARTING_GEAR.driver;
+ const acc=(highTier?RACE_HIGH_ACCESSORY[race]:RACE_STARTING_ACCESSORY[race])||RACE_STARTING_ACCESSORY[race]||'tools';
+ return {
+  武器:highTier&&jg.hi武器?jg.hi武器:jg.武器,
+  防具:highTier&&jg.hi防具?jg.hi防具:jg.防具,
+  配件:acc
+ };
+}
 export const MODS={...VEHICLE_MODS,lamp:{name:'車頂探照燈',price:4}};
 export const BUILDING_ROADS=new Set([1,2,3,4,5,14,15,21,26,28,29,34,35,36,37,38,39,40,44,45,48]);
 export const POWERS={
@@ -123,8 +182,8 @@ export class Game{
  roll(sides=100){let x=this.s.rng>>>0;x^=x<<13;x^=x>>>17;x^=x<<5;this.s.rng=x>>>0||1;return (this.s.rng%sides)+1;}
  pick(arr){return arr[this.roll(arr.length)-1]}
  oracle(id){const t=this.d.oracles.tables.find(t=>t.id===id);if(!t)throw Error('Missing oracle '+id);const n=this.roll(Number(t.die?.slice(1))||100);const r=t.rows.find(r=>n>=r.min&&n<=r.max);return {...clone(r),roll:n}}
- person(race=null,job=null){const p={id:'p'+(++this.s.serial),name:this.oracle('npc_name').value,nickname:this.oracle('npc_nickname').value,race:race||this.oracle('npc_race').value,profession:job||this.oracle('npc_profession').value,attitude:this.oracle('npc_attitude').value,flaw:this.oracle('npc_flaw').value,level:1,xp:0,asleep:false,gear:{武器:'club',防具:'coat',配件:null}};const rb=RACE_BONUSES[p.race]||{},jb=JOB_BONUSES[p.profession]||{};p.maxHp=24+(rb.maxHp||0)+(jb.maxHp||0)+(p.flaw==='frail'?-2:0);p.maxSt=24+(rb.maxSt||0)+(jb.maxSt||0)+(p.flaw==='low_endurance'?-2:0);p.maxEsp=10+(rb.maxEsp||0)+(jb.maxEsp||0);p.hp=p.maxHp;p.st=p.maxSt;p.esp=p.maxEsp;return p;}
- start({seed=Date.now(),race='human',profession='driver',totalKm=1000}={}){this.s={version:1,rng:Number(seed)>>>0||1,seed:Number(seed),totalKm:normalizeDistanceKm(totalKm),serial:0,progress:1,minutes:480,stop:0,mode:'ready',party:[],driver:null,resources:{scrap:8,medicine:3},inventory:['pistol','tools'],consumables:starterConsumables(),vehicle:{model:'compact',hp:24,maxHp:24,mods:[]},departed:[],pending:[],frames:[],current:null,battle:null,logs:[],history:[],seen:[],dice:null,travel:null,notice:'故事從這裡翻開第一頁。車頭朝東，至於能不能活著看見綠洲，連寫這本書的我也不敢打包票。',end:null};const p=this.person(race,profession);p.attitude='友善';this.s.party=[p];this.s.driver=p.id;const hist=this.oracle('invasion_history').value;this.s.world={...hist,year:2070+this.roll(30),faction:this.pick(['先遣聯軍','軌道議會','遠征監督局','星門軍團']),archive:this.pick(['灰塔紀錄','最後的民防日誌','失落電台檔案','撤離列車手記'])};normalizeJourney(this.s);normalizeRoute(this.s);normalizeProgression(this.s);this.log('開始旅程',`${display(p)}踏上了往東的路。`);return this.s;}
+ person(race=null,job=null){const r=race||this.oracle('npc_race').value,j=job||this.oracle('npc_profession').value;const p={id:'p'+(++this.s.serial),name:this.oracle('npc_name').value,nickname:this.oracle('npc_nickname').value,race:r,profession:j,attitude:this.oracle('npc_attitude').value,flaw:this.oracle('npc_flaw').value,level:1,xp:0,asleep:false,gear:startingGearFor(r,j,false)};const rb=RACE_BONUSES[p.race]||{},jb=JOB_BONUSES[p.profession]||{};p.maxHp=24+(rb.maxHp||0)+(jb.maxHp||0)+(p.flaw==='frail'?-2:0);p.maxSt=24+(rb.maxSt||0)+(jb.maxSt||0)+(p.flaw==='low_endurance'?-2:0);p.maxEsp=10+(rb.maxEsp||0)+(jb.maxEsp||0);p.hp=p.maxHp;p.st=p.maxSt;p.esp=p.maxEsp;return p;}
+ start({seed=Date.now(),race='human',profession='driver',totalKm=1000}={}){this.s={version:1,rng:Number(seed)>>>0||1,seed:Number(seed),totalKm:normalizeDistanceKm(totalKm),serial:0,progress:1,minutes:480,stop:0,mode:'ready',party:[],driver:null,resources:{scrap:8,medicine:3},inventory:[],consumables:starterConsumables(),vehicle:{model:'compact',hp:24,maxHp:24,mods:[]},departed:[],pending:[],frames:[],current:null,battle:null,logs:[],history:[],seen:[],dice:null,travel:null,notice:'故事從這裡翻開第一頁。車頭朝東，至於能不能活著看見綠洲，連寫這本書的我也不敢打包票。',end:null};const p=this.person(race,profession);p.attitude='友善';this.s.party=[p];this.s.driver=p.id;const hist=this.oracle('invasion_history').value;this.s.world={...hist,year:2070+this.roll(30),faction:this.pick(['先遣聯軍','軌道議會','遠征監督局','星門軍團']),archive:this.pick(['灰塔紀錄','最後的民防日誌','失落電台檔案','撤離列車手記'])};normalizeJourney(this.s);normalizeRoute(this.s);normalizeProgression(this.s);this.log('開始旅程',`${display(p)}踏上了往東的路。`);return this.s;}
  alive(){return this.s.party.filter(p=>p.hp>0)}
  actor(){return this.alive().find(p=>!p.asleep)||this.alive()[0]}
  driver(){return this.alive().find(p=>p.id===this.s.driver)||this.alive()[0]}
@@ -389,11 +448,11 @@ installNpcs(Game,{clone,display,ITEMS});
 
 installDialogue(Game,{display});
 
-installProgression(Game,{display,learned});
+installProgression(Game,{display,learned,startingGearFor});
 
 installAutomaticJourney(Game,{display});
 
 installVehicles(Game);
-installOrigins(Game);
+installOrigins(Game,{ITEMS});
 installMorality(Game,{ITEMS,clamp,display,clone});
 installDeepExploration(Game,{ITEMS,display,clone});

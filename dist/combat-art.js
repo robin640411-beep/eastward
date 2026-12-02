@@ -8,13 +8,15 @@ export const COMBAT_BOSSES=Object.freeze(['overseer','broodmother','zero_core','
 export const COMBAT_BOSS_NAMES=Object.freeze({overseer:'星門監督官',broodmother:'孵界母體',zero_core:'歸零主機',graft_colossus:'接骨巨像',fallen_angel:'失落天使',mini_highway_baron:'鋼鐵暴君「鐵齒男爵」',mini_spore_warden:'腐林巨蕈「菌核守望者」',mini_drone_matriarch:'星軌母機「蜂巢中繼器」',mini_sand_leviathan:'赤沙巨顎「裂地蠕蟲王」',mini_bounty_marshal:'荒原處刑官「冷血警長」',mid_siege_walker:'重裝步行機「鐵幕攻城獸」',mid_blood_warlord:'公路軍閥「焦土大公」',mid_crystal_archon:'晶脈執政官「紫晶仲裁者」',mid_plague_behemoth:'生化巨獸「疫霧吞噬者」',mid_orbital_inquisitor:'軌道審判官「白銀肅清者」'});
 const descriptor=(kind,key,width,height,extra={})=>({image:`assets/combat/${kind}/${key}.png`,width,height,kind:kind==='npcs'?'npc':kind==='bosses'?'boss':'enemy',key,...extra});
 
-// Current person state uses race, profession and gear.武器. Unknown equipment is
-// shown as an empty hand rather than silently inventing a gun or other weapon.
+const MELEE_SPRITE_WEAPONS=new Set(['club','crowbar','machete','arc_baton','plasma_cutter','vibro_blade']);
+const RANGED_SPRITE_WEAPONS=new Set(['pistol','crossbow','shotgun','amber_rifle','rail_sniper','star_cannon']);
+// Current person state uses race, profession and gear.武器. Melee weapons map to
+// 'club' pose, ranged weapons map to 'pistol' pose, and unknown/empty maps to 'none'.
 export function npcCombatArt(npc={}){
  const race=COMBAT_RACES.includes(npc?.race)?npc.race:'human';
  const profession=COMBAT_JOBS.includes(npc?.profession)?npc.profession:'driver';
  const equipped=npc?.gear?.武器;
- const weapon=COMBAT_WEAPONS.includes(equipped)?equipped:'none';
+ const weapon=RANGED_SPRITE_WEAPONS.has(equipped)?'pistol':MELEE_SPRITE_WEAPONS.has(equipped)?'club':'none';
  return descriptor('npcs',`${race}_${profession}_${weapon}`,64,96,{race,profession,weapon});
 }
 

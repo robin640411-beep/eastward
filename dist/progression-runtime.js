@@ -87,9 +87,9 @@ function buildBossEnemy(def,scale=1,savedHp=null){
  return e;
 }
 
-export function installProgression(Game,{display,learned}){
+export function installProgression(Game,{display,learned,startingGearFor}){
  Game.prototype.protagonistLevel=function(){return (this.s.party.find(p=>p.id===this.s.protagonistId)||this.s.party[0])?.level||1;};
- const person=Game.prototype.person;Game.prototype.person=function(...args){const p=person.apply(this,args);if(this.s.party.length){p.joinOffset=this.roll(3)-2;setLevel(p,this.protagonistLevel()+p.joinOffset);const hi=p.level>=7;p.gear={武器:this.pick(hi?['pistol','machete','arc_baton','shotgun']:['club','pistol','machete']),防具:this.pick(hi?['vest','hazmat','stealth_cloak','scrap_plate']:['coat','vest','hazmat']),配件:this.pick(hi?[null,'tools','charm','booster_boots','med_scanner','emp_module']:[null,'tools','charm','booster_boots'])};}return p;};
+ const person=Game.prototype.person;Game.prototype.person=function(...args){const p=person.apply(this,args);if(this.s.party.length){p.joinOffset=this.roll(3)-2;setLevel(p,this.protagonistLevel()+p.joinOffset);p.gear=startingGearFor(p.race,p.profession,p.level>=7);}return p;};
  const recruit=Game.prototype.recruit;Game.prototype.recruit=function(){const p=this.s.current?.npc,ok=recruit.call(this);if(ok){p.joinOffset??=Math.max(-1,Math.min(1,p.level-this.protagonistLevel()));setLevel(p,this.protagonistLevel()+p.joinOffset);}return ok;};
 
  Game.prototype.grantPartyXp=function(amount,reason=''){
