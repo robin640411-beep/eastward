@@ -6,6 +6,8 @@ import {
  lightingMood,
  sunShadowVector,
  drawCastShadow,
+ drawIndoorShadow,
+ drawInteriorLighting,
  drawRoadDepthAndWetness,
  drawAtmosphereGrade,
  drawRoadsideEmissions,
@@ -89,4 +91,39 @@ test('day/night and heavy storm govern streetlights, selective building windows,
  const noonCtx=mockCanvasCtx();
  drawRoadsideEmissions(noonCtx,{seed:445,region:{id:'city',index:1},travel:600,seconds:12,assets,mood:dayMood,soft:false});
  assert.equal(noonCtx.rects.length,0);
+});
+
+test('all 16 interiors render dynamic volumetric light shafts, 3D corner AO, indoor cast shadows, and right-facing characters',()=>{
+ const stdScenes=['warehouse','clinic','garage','shop','hotel','laboratory','ruin','nest'];
+ const siteIds=['crashed_ark','alien_citadel','bio_spire','warp_relay','fallout_bunker','sunken_subway','observatory','amusement_ruin'];
+
+ for(const sceneKind of stdScenes){
+  const ctx=mockCanvasCtx();
+  drawInteriorLighting(ctx,{width:384,top:0,height:240,roomY:0,roomH:240,sceneKind,siteId:null,alien:false,depth:1,powerLit:false,seconds:4.5,soft:false});
+  drawIndoorShadow(ctx,{x:48,y:157,width:32,height:49,ground:206},192);
+  assert(ctx.fills.length>=1,`Expected volumetric light cone fill for ${sceneKind}`);
+  assert(ctx.rects.length>=8,`Expected AO + floor pools + motes + 3D character shadow for ${sceneKind}`);
+ }
+
+ for(const siteId of siteIds){
+  for(const depth of [1,2,3]){
+   const ctx=mockCanvasCtx();
+   drawInteriorLighting(ctx,{width:384,top:0,height:240,roomY:0,roomH:240,sceneKind:'warehouse',siteId,alien:true,depth,powerLit:depth===3,seconds:7.2,soft:false});
+   assert(ctx.fills.length>=1,`Expected volumetric shafts for ${siteId} depth ${depth}`);
+   assert(ctx.rects.length>=5,`Expected light pools & AO for ${siteId} depth ${depth}`);
+  }
+ }
+
+ // Verify dedicated observatory & crystal palace (蒼穹封存樂園) interiors exist and are non-trivial 256x160 PNGs
+ for(const file of ['int_observatory_hall.png','int_crystal_palace.png','int_alien_sanctum.png','int_alien_corridor.png','int_alien_core.png','int_bio_chamber.png','int_bunker_vault.png','int_subway_tunnel.png']){
+  const buf=fs.readFileSync(new URL('../dist/assets/sites/'+file,import.meta.url));
+  assert.equal(buf.readUInt32BE(16),256);
+  assert.equal(buf.readUInt32BE(20),160);
+  assert(buf.length>1400,`${file} should contain detailed 3D shaded pixel geometry (got ${buf.length} bytes)`);
+ }
+
+ // Verify canonical character SVGs orient both boots 3/4 RIGHT (->) without splayed left duck-toes
+ const sampleSvg=fs.readFileSync(new URL('../dist/assets/characters/human_driver.svg',import.meta.url),'utf8');
+ assert(sampleSvg.includes('32,89 31,92 18,92'),'Back boot should point right rather than left');
+ assert(!sampleSvg.includes('11,92 11,88'),'Left-pointing duck-foot must be gone');
 });

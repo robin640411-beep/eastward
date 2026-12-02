@@ -167,21 +167,21 @@ export function proceduralPortraitDataUri(p){
  const pr=p?.procedural;if(!pr)return null;
  const [skin,skinDark,glow]=pr.skin,[coat,coatDark,trim]=pr.coat;
  const parts=[r(0,0,32,32,'#16222e')];
- // Shoulders & collar
- parts.push(r(5,22,22,10,coat),r(5,25,22,7,coatDark),r(11,22,10,3,trim));
- // Head & neck
- parts.push(r(13,19,6,4,skinDark),r(9,8,14,12,skin),r(9,17,14,3,skinDark));
- // Eyes
- parts.push(r(11,13,3,2,'#141a21'),r(18,13,3,2,'#141a21'),r(12,13,1,1,glow),r(19,13,1,1,glow));
+ // Shoulders & collar (3/4 right-facing placket)
+ parts.push(r(5,22,22,10,coatDark),r(11,22,16,10,coat),r(5,26,22,6,coatDark),r(14,22,9,3,trim));
+ // Head & neck (ear on left x=7, face lit on right x=12..24)
+ parts.push(r(13,19,6,4,skinDark),r(9,8,15,12,skinDark),r(11,8,13,11,skin),r(7,13,2,4,skinDark),r(10,18,14,2,skinDark));
+ // Eyes looking 3/4 right
+ parts.push(r(13,13,3,2,'#141a21'),r(20,13,3,2,'#141a21'),r(15,13,1,1,glow),r(22,13,1,1,glow));
  // Headgear variants
- if(pr.head==='hood'){parts.push(r(7,6,18,5,coat),r(7,9,3,11,coatDark),r(22,9,3,11,coatDark));}
- else if(pr.head==='hat'){parts.push(r(4,7,24,3,coatDark),r(9,4,14,4,coat),r(9,7,14,1,trim));}
- else if(pr.head==='goggles'){parts.push(r(9,6,14,3,coatDark),r(9,9,14,3,'#4a3b28'),r(10,9,5,3,glow),r(17,9,5,3,glow));}
- else if(pr.head==='mask'){parts.push(r(9,6,14,3,coatDark),r(10,15,12,6,'#3a4652'),r(12,16,8,3,trim));}
- else if(pr.head==='antenna'){parts.push(r(9,6,14,3,coatDark),r(23,3,2,9,'#8ca0ad'),r(22,2,4,2,glow));}
- else if(pr.head==='horns'){parts.push(r(7,4,3,5,skinDark),r(22,4,3,5,skinDark),r(6,2,2,3,glow),r(24,2,2,3,glow));}
- else if(pr.head==='halo'){parts.push(r(8,3,16,2,glow),r(7,4,2,3,glow),r(23,4,2,3,glow));}
- else{parts.push(r(8,6,16,4,trim),r(22,9,3,5,coatDark));}
+ if(pr.head==='hood'){parts.push(r(7,6,18,5,coat),r(7,9,4,11,coatDark),r(23,9,2,10,coatDark));}
+ else if(pr.head==='hat'){parts.push(r(6,7,23,3,coatDark),r(9,4,15,4,coat),r(9,7,15,1,trim));}
+ else if(pr.head==='goggles'){parts.push(r(9,6,15,3,coatDark),r(10,9,14,3,'#4a3b28'),r(12,9,5,3,glow),r(19,9,5,3,glow));}
+ else if(pr.head==='mask'){parts.push(r(9,6,15,3,coatDark),r(12,15,12,6,'#3a4652'),r(14,16,9,3,trim));}
+ else if(pr.head==='antenna'){parts.push(r(9,6,15,3,coatDark),r(9,3,2,9,'#8ca0ad'),r(8,2,4,2,glow));}
+ else if(pr.head==='horns'){parts.push(r(8,4,3,5,skinDark),r(22,4,3,5,skinDark),r(7,2,2,3,glow),r(24,2,2,3,glow));}
+ else if(pr.head==='halo'){parts.push(r(9,3,16,2,glow),r(8,4,2,3,glow),r(24,4,2,3,glow));}
+ else{parts.push(r(8,6,16,4,trim),r(8,9,3,6,coatDark));}
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">${parts.join('')}</svg>`;
  return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
 }
@@ -191,30 +191,30 @@ export function proceduralCharacterDataUri(p){
  const [skin,skinDark,glow]=pr.skin,[coat,coatDark,trim]=pr.coat;
  const dy=pr.tall===0?4:pr.tall===2?-2:0;
  const parts=[];
- // Back prop
- if(pr.prop==='pack')parts.push(r(16,34+dy,8,24,coatDark),r(17,36+dy,6,6,trim));
- if(pr.prop==='radio')parts.push(r(15,32+dy,9,22,'#3c4c59'),r(17,18+dy,2,15,'#9db4c4'),r(16,16+dy,4,3,glow));
- if(pr.prop==='rifle')parts.push(r(15,24+dy,4,36,'#525f6b'),r(14,20+dy,4,6,'#7a5238'));
- // Legs & boots (bottom strictly touches y=96 for pixel-perfect ground alignment)
- parts.push(r(24,66+dy,7,22-dy,'#2a3540'),r(34,66+dy,7,22-dy,'#232d36'));
- parts.push(r(23,88,9,8,'#1b2229'),r(33,88,9,8,'#1b2229'),r(23,88,9,2,trim),r(33,88,9,2,trim));
- // Torso & coat
- parts.push(r(20,34+dy,25,34,coat),r(20,54+dy,25,14,coatDark),r(30,34+dy,5,30,trim));
+ // Back prop on LEFT/back (character faces 3/4 RIGHT ->; flipped automatically when standing on right as NPC!)
+ if(pr.prop==='pack')parts.push(r(14,34+dy,9,24,coatDark),r(15,36+dy,6,6,trim));
+ if(pr.prop==='radio')parts.push(r(13,32+dy,9,22,'#3c4c59'),r(15,18+dy,2,15,'#9db4c4'),r(14,16+dy,4,3,glow));
+ if(pr.prop==='rifle')parts.push(r(14,24+dy,4,36,'#525f6b'),r(13,20+dy,4,6,'#7a5238'));
+ // Legs & boots: BOTH toes point clearly RIGHT (->), bottom strictly touches y=96
+ parts.push(r(23,66+dy,7,22-dy,'#232d36'),r(34,66+dy,7,22-dy,'#2d3a46'));
+ parts.push(r(22,88,11,8,'#1b2229'),r(34,88,12,8,'#1b2229'),r(24,88,9,2,trim),r(36,88,10,2,trim));
+ // Torso & coat (3/4 right-shifted placket at x=34)
+ parts.push(r(20,34+dy,25,34,coatDark),r(26,34+dy,19,34,coat),r(20,56+dy,25,12,coatDark),r(34,34+dy,4,30,trim));
  // Arms
- parts.push(r(15,36+dy,6,22,coatDark),r(44,36+dy,6,22,coatDark),r(15,56+dy,5,5,skin),r(45,56+dy,5,5,skin));
- // Head
- parts.push(r(28,30+dy,9,5,skinDark),r(23,14+dy,19,17,skin),r(23,27+dy,19,4,skinDark));
- parts.push(r(26,21+dy,4,3,'#141a21'),r(35,21+dy,4,3,'#141a21'),r(27,21+dy,2,2,glow),r(36,21+dy,2,2,glow));
- // Headgear
- if(pr.head==='hood'){parts.push(r(20,11+dy,25,6,coat),r(20,16+dy,4,16,coatDark),r(41,16+dy,4,16,coatDark));}
- else if(pr.head==='hat'){parts.push(r(14,13+dy,37,4,coatDark),r(22,7+dy,21,7,coat),r(22,12+dy,21,2,trim));}
- else if(pr.head==='goggles'){parts.push(r(22,11+dy,21,4,coatDark),r(23,16+dy,19,4,glow));}
- else if(pr.head==='mask'){parts.push(r(22,11+dy,21,4,coatDark),r(24,24+dy,17,8,'#3a4652'),r(27,26+dy,11,3,trim));}
- else if(pr.head==='antenna'){parts.push(r(22,11+dy,21,4,coatDark),r(43,5+dy,2,14,'#9db4c4'),r(42,3+dy,4,3,glow));}
- else if(pr.head==='horns'){parts.push(r(20,7+dy,4,8,skinDark),r(41,7+dy,4,8,skinDark),r(19,4+dy,3,4,glow),r(43,4+dy,3,4,glow));}
- else if(pr.head==='halo'){parts.push(r(21,5+dy,23,3,glow));}
- else{parts.push(r(21,11+dy,23,5,trim));}
- // Hand prop
+ parts.push(r(15,36+dy,6,22,coatDark),r(44,36+dy,6,22,coat),r(15,56+dy,5,5,skinDark),r(45,56+dy,5,5,skin));
+ // Head (3/4 right-facing: ear/shadow on left x=22..25, eyes at x=29 & x=37)
+ parts.push(r(28,30+dy,9,5,skinDark),r(23,14+dy,19,17,skinDark),r(26,14+dy,16,16,skin),r(23,27+dy,19,4,skinDark));
+ parts.push(r(29,21+dy,4,3,'#141a21'),r(37,21+dy,4,3,'#141a21'),r(31,21+dy,2,2,glow),r(39,21+dy,2,2,glow));
+ // Headgear (3/4 right visor)
+ if(pr.head==='hood'){parts.push(r(20,11+dy,25,6,coat),r(20,16+dy,5,16,coatDark),r(42,16+dy,3,14,coatDark));}
+ else if(pr.head==='hat'){parts.push(r(18,13+dy,31,4,coatDark),r(22,7+dy,21,7,coat),r(22,12+dy,21,2,trim));}
+ else if(pr.head==='goggles'){parts.push(r(22,11+dy,21,4,coatDark),r(26,16+dy,17,4,glow));}
+ else if(pr.head==='mask'){parts.push(r(22,11+dy,21,4,coatDark),r(27,24+dy,16,8,'#3a4652'),r(30,26+dy,11,3,trim));}
+ else if(pr.head==='antenna'){parts.push(r(22,11+dy,21,4,coatDark),r(22,5+dy,2,14,'#9db4c4'),r(21,3+dy,4,3,glow));}
+ else if(pr.head==='horns'){parts.push(r(21,7+dy,4,8,skinDark),r(40,7+dy,4,8,skinDark),r(20,4+dy,3,4,glow),r(42,4+dy,3,4,glow));}
+ else if(pr.head==='halo'){parts.push(r(22,5+dy,22,3,glow));}
+ else{parts.push(r(21,11+dy,23,5,trim),r(21,15+dy,4,8,coatDark));}
+ // Hand prop held forward on RIGHT
  if(pr.prop==='lantern')parts.push(r(47,60+dy,6,9,'#423624'),r(48,62+dy,4,5,'#ffd875'));
  else if(pr.prop==='staff')parts.push(r(48,18+dy,3,74,'#7a5a3a'),r(47,15+dy,5,5,glow));
  else if(pr.prop==='wrench')parts.push(r(47,48+dy,4,18,'#9aaab8'),r(45,44+dy,8,5,'#c7d4dc'));

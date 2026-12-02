@@ -266,9 +266,10 @@ def main():
  bosses=[]
  for key in BOSSES:
   im=raster(boss(key));info['bosses/'+key]=save_png(im,OUT/'bosses'/f'{key}.png');bosses.append((key,im))
- (ROOT/'art-direction/combat-pixel-manifest.json').write_text(json.dumps({'version':1,'source':'Native authored integer pixel clusters; no HD atlas','assets':info},indent=2)+'\n')
- contact_sheet(preview,ROOT/'art-direction/combat-pixel-npc-review.png',6,2)
- contact_sheet(ordinary,ROOT/'art-direction/combat-pixel-enemy-review.png',4,2)
- contact_sheet(bosses,ROOT/'art-direction/combat-pixel-boss-review.png',5,2)
+ if (ROOT/'art-direction').exists():
+  (ROOT/'art-direction/combat-pixel-manifest.json').write_text(json.dumps({'version':1,'source':'Native authored integer pixel clusters; no HD atlas','assets':info},indent=2)+'\n')
+  contact_sheet(preview,ROOT/'art-direction/combat-pixel-npc-review.png',6,2)
+  contact_sheet(ordinary,ROOT/'art-direction/combat-pixel-enemy-review.png',4,2)
+  contact_sheet(bosses,ROOT/'art-direction/combat-pixel-boss-review.png',5,2)
  print(json.dumps({'npcs':720,'enemies':16,'bosses':5,'totalBytes':sum(x['bytes'] for x in info.values()),'allAlphaBinary':True}))
 if __name__=='__main__':main()

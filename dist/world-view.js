@@ -15,10 +15,10 @@ import {drawRoadside} from './roadside-art.js';
 import {ROAD_GROUND,groundedBox,groundRatio,groundShadow} from './scenery-ground.js';
 import {vehicleDriverAnchor,drawEncounterCue} from './encounter-marker.js';
 import {biomeAt,tripPose,enemyLayout,lightingAt,mixHex,ease,clamp01,isRoadBlockingEncounter,passByEncounterPose} from './journey-view-model.js';
-import {lightingMood,sunShadowVector,drawCastShadow,drawRoadDepthAndWetness,drawAtmosphereGrade,drawRoadsideEmissions,drawEncounterEmissions,drawPlayerVehicleLights} from './lighting-effects.js';
+import {lightingMood,sunShadowVector,drawCastShadow,drawIndoorShadow,drawInteriorLighting,drawRoadDepthAndWetness,drawAtmosphereGrade,drawRoadsideEmissions,drawEncounterEmissions,drawPlayerVehicleLights} from './lighting-effects.js';
 import {enemyCombatMotion,stageCameraShake} from './combat-motion.js';
 import {ALIEN_CRAFT_CATALOG} from './dual-combat.js';
-import {siteExteriorImage,siteInteriorImage,currentExplorationDepth,siteDescriptor} from './deep-exploration.js';
+import {siteExteriorImage,siteInteriorImage,currentExplorationDepth,siteDescriptor,activeSiteKind} from './deep-exploration.js';
 const W=384,H=240,images=new Map();let imageRevision=0;let reduced=reducedMotion(),stormStrength=0,stormStarted=0,stormKey='',currentMood=null,currentShadow=null;
 let canvas,ctx,state,assets,encounters,lastFrame=0,lastTime=0,clock=0,roadTravel=0,eventAt=0,key='',actionAt=-10,feedback=[],actionKind='',travelAt=0,tripDuration=12000,speed=1,viewZoom=.84,viewCarX=24,displayMinute=-1,selectedTarget=null,lightMinute=null,beat=null,beatAt=0,playback=false;
 let encounterCue=null,cueKey=null,cueStartedAt=0,cueAnchor=null,departKey='',departRoadStart=null;
@@ -136,44 +136,16 @@ function room(top=0,height=H){
   if(floor<top+height)ctx.drawImage(sheet,sx,sy+sh-1,sw,1,0,floor,W,top+height-floor);
   ctx.drawImage(sheet,sx,sy,sw,sh,0,y,W,h);
 
-  // Dynamic 3-layer exploration depth darkness, flashlight cone & power-restored lighting!
   const depth=currentExplorationDepth(state);
   const bFrame=state.frames?.at(-1);
   const powerLit=!!(bFrame?.kind==='building'&&bFrame.powerLit);
   const site=siteDescriptor(state);
-  ctx.save();
-  if(powerLit){
-   // Power restored! Bright cyan bio-lights in alien ships or warm ceiling lamps in bunkers/buildings
-   const glowCol=site.alien?'rgba(108,242,255,0.16)':'rgba(255,226,162,0.16)';
-   const rg=ctx.createLinearGradient(0,top,0,top+height);
-   rg.addColorStop(0,'rgba(12,20,30,0.16)');rg.addColorStop(0.32,glowCol);rg.addColorStop(1,'rgba(8,14,22,0.22)');
-   ctx.fillStyle=rg;ctx.fillRect(0,top,W,height);
-   for(const lx of [84,192,300]){
-    ctx.globalAlpha=.24;
-    rect(lx-22,top+16,44,4,site.alien?'#8bf4ff':'#ffe7a8');
-   }
-  }else if(depth>=2){
-   const darkAlpha=depth>=3?0.52:0.38;
-   ctx.fillStyle=`rgba(6,10,20,${darkAlpha})`;
-   ctx.fillRect(0,top,W,height);
-   // Warm 16-bit handheld flashlight beam sweeping subtly from explorer across the dark chamber
-   const sway=reduced?0:Math.sin(clock*1.9)*8;
-   ctx.globalAlpha=.19;
-   poly([[64,166],[316,96+sway],[344,186+sway],[64,174]],site.alien?'#b8f6ff':'#ffe8ad');
-   ctx.globalAlpha=.11;
-   poly([[64,168],[254,120+sway],[272,174+sway]],'#fff8df');
-   // Drifting dust / alien spore motes caught inside flashlight beam
-   ctx.globalAlpha=.65;
-   for(let i=0;i<9;i++){
-    const mx=96+((i*31+Math.floor(clock*12))%210),my=118+((i*19+Math.floor(Math.sin(clock+i)*8))%54);
-    rect(mx,my,2,2,site.alien?(i%2?'#8ef4ff':'#df9eff'):'#f5e4b8');
-   }
-  }else{
-   const rg=ctx.createLinearGradient(0,top,0,top+height);
-   rg.addColorStop(0,'rgba(8,14,22,0.42)');rg.addColorStop(0.28,'rgba(255,232,182,0.06)');rg.addColorStop(0.78,'rgba(12,20,28,0.05)');rg.addColorStop(1,'rgba(6,11,18,0.45)');
-   ctx.fillStyle=rg;ctx.fillRect(0,top,W,height);
-  }
-  ctx.restore();
+  const siteId=activeSiteKind(state);
+  drawInteriorLighting(ctx,{
+   width:W,top,height,roomY:y,roomH:h,
+   sceneKind:scene,siteId,alien:!!site.alien,
+   depth:depth||1,powerLit,seconds:clock,soft:reduced
+  });
  }else rect(0,top,W,height,'#2b3b49');
 }
 function vehicle(v,party,x,y,w,rolling=false,ground=null){const a=vehicleArt(assets,v),scale=w/160,bump=rolling&&!reduced&&ground===null?Math.round(Math.sin(roadTravel*.14)+Math.sin(roadTravel*.3)*.35)*scale*.55:0,h=w*72/160;y=ground===null?y+bump:ground-h*groundRatio(a);
@@ -200,10 +172,10 @@ function vehicle(v,party,x,y,w,rolling=false,ground=null){const a=vehicleArt(ass
  }
  if(rolling)for(let i=0;i<5;i++){const k=(roadTravel*.065+i*.21)%1;rect(x+7-k*35,y+h-7-k*8,3+k*9,2+k*4,`rgba(194,177,139,${.24*(1-k)})`)}
 }
-function person(p,x,y,h=48,walk=false){const picture=proceduralCharacterDataUri(p)||assets.characters[p.race+'_'+p.profession],ground=y+h,sway=walk&&!reduced?Math.round(Math.sin(clock*17)*.6):0,bob=!reduced?Math.round(Math.sin(clock*2.8+x*.13)*.6):0,box=groundedBox(picture,x+sway,ground,h*2/3,h);if(currentShadow)drawCastShadow(ctx,picture,box,currentShadow,1.1);else groundShadow(ctx,picture,box,.5);paint(picture,box.x,box.y+bob,box.width,box.height);return {cx:box.x+box.width/2,cy:box.y+bob,id:p.id};}
+function person(p,x,y,h=48,walk=false,facing=1,indoor=false){const picture=proceduralCharacterDataUri(p)||assets.characters[p.race+'_'+p.profession],ground=y+h,sway=walk&&!reduced?Math.round(Math.sin(clock*17)*.6):0,bob=!reduced?Math.round(Math.sin(clock*2.8+x*.13)*.6):0,box=groundedBox(picture,x+sway,ground,h*2/3,h);if(indoor)drawIndoorShadow(ctx,box,192);else if(currentShadow)drawCastShadow(ctx,picture,box,currentShadow,1.1);else groundShadow(ctx,picture,box,.5);if(facing<0){const im=img(picture);if(im){ctx.save();ctx.translate(Math.round(box.x+box.width),Math.round(box.y+bob));ctx.scale(-1,1);ctx.drawImage(im,0,0,box.width,box.height);ctx.restore();}}else paint(picture,box.x,box.y+bob,box.width,box.height);return {cx:box.x+box.width/2,cy:box.y+bob,id:p.id};}
 function cueDriver(){
  const driver=state.party.find(p=>p.id===state.driver);
- if(driver)cueAnchor=person(driver,48,157,49);
+ if(driver)cueAnchor=person(driver,48,157,49,false,1,true);
 }
 function particles(effect,t){const kind=effect||'none';if(kind==='none')return;
  for(let i=0;i<30;i++){const a=rnd(i+4),b=rnd(i+91),v=(t*(.2+b*.3)+a)%1;
@@ -213,7 +185,7 @@ function particles(effect,t){const kind=effect||'none';if(kind==='none')return;
  if(kind==='water'){rect(177+a*155,178+b*32+Math.sin(t*3+i)*2,10,1,'#a5c1bd');}
  if(kind==='sparks'&&Math.sin(t*9+i)> .6)rect(236+a*63,110+b*75,2,5,'#e9db85');
  if(kind==='signal'&&i<3){ctx.strokeStyle='#8ec6ae';ctx.globalAlpha=(1-v)*.7;ctx.strokeRect(265-v*25,97-v*19,v*50,v*38)}
- if(kind==='lantern'){if(i===0){const pulse=.16+Math.sin(t*4.5)*.05;ctx.globalAlpha=pulse;rect(246,118,52,44,'#f0c472');}else if(i<12){ctx.globalAlpha=(1-v)*.7;rect(242+a*62+Math.sin(t*2+i)*6,162-v*58,2,2,i%2?'#f6da8a':'#df9852');}}
+ if(kind==='lantern'){if(i===0){const pulse=.14+Math.sin(t*4.5)*.04;ctx.globalAlpha=pulse*.55;rect(256,124,32,26,'#f0c472');ctx.globalAlpha=pulse;rect(264,130,16,14,'#ffe29a');}else if(i<12){ctx.globalAlpha=(1-v)*.7;rect(242+a*62+Math.sin(t*2+i)*6,162-v*58,2,2,i%2?'#f6da8a':'#df9852');}}
  if(kind==='glint'&&i<10){const phase=(t*1.6+a*4)%1;if(phase<.35){const gx=218+a*110,gy=112+b*66,s=phase<.18?3:1;ctx.globalAlpha=.85;rect(gx-s,gy,s*2+1,1,'#f8ecc2');rect(gx,gy-s,1,s*2+1,'#f8ecc2');}}
  if(kind==='weld'&&i<14){const burst=Math.sin(t*11+i*1.7);if(burst>.55){const wx=252+a*42,wy=128+b*34;ctx.globalAlpha=.9;rect(wx,wy,2,2,i%3?'#b5ecff':'#fff6cc');rect(wx+(a-.5)*14,wy+(b-.2)*14,1,2,'#f0b868');}}
  if(kind==='motes'&&i<16){ctx.globalAlpha=.28+Math.sin(t*1.8+i)*.14;rect(200+a*140+Math.sin(t*.7+i)*8,88+b*96+Math.cos(t*.5+i)*4,2,2,i%2?'#ded8ba':'#a9b8b4');}
@@ -595,13 +567,13 @@ function encounterArt(current){
  return a;
 }
 function drawEncounter(current,x,interior=false,preview=false,passBy=false){const a=encounterArt(current);if(!a)return;const customExt=!interior&&siteExteriorImage(current),customInt=interior&&siteInteriorImage(state);const collected=!preview&&!passBy&&!customExt&&!customInt&&!current?.event.options?.length&&!current?.dialogue&&['crate','luggage','toolbox','medicalbox','bag','cache','gift'].includes(a.kind);const facade=!interior&&!customExt&&assets.facilities?.[a.kind],sheet=facade&&img(facade.image);if(customExt){rect(x+22,ROAD_GROUND.encounter-3,158,5,'#111c2699');paint(customExt,x,54,203,142);}else if(sheet){const box=groundedBox(facade,x,ROAD_GROUND.encounter,203);if(currentShadow)drawCastShadow(ctx,facade,box,currentShadow,1.2);else groundShadow(ctx,facade,box,.35);ctx.drawImage(sheet,...facade.rect,box.x,box.y,box.width,box.height);}else if(!customInt){paint(a.image,x,interior?68:54,interior?195:203,interior?136:142);}ctx.globalAlpha=1;
- if(current.place&&!current.place.inherited){const label=current.place.name;if(!interior){rect(x+22,133,3,ROAD_GROUND.encounter-133,'#7b837a');rect(x+179,133,3,ROAD_GROUND.encounter-133,'#7b837a');}rect(x+8,interior?45:110,187,24,'#142d36');rect(x+10,interior?47:112,183,1,'#b8b28c');text(label,x+18,interior?62:127,'#ece1b9',Math.min(13,166/label.length));}
+ if(!interior&&current.place&&!current.place.inherited){const label=current.place.name;rect(x+22,133,3,ROAD_GROUND.encounter-133,'#7b837a');rect(x+179,133,3,ROAD_GROUND.encounter-133,'#7b837a');rect(x+8,110,187,24,'#142d36');rect(x+10,112,183,1,'#b8b28c');text(label,x+18,127,'#ece1b9',Math.min(13,166/label.length));}
  if(collected)text('已搜索',x+65,145,'#d4c28b',10);
- if(a.effect!=='storm'){ctx.save();ctx.translate(x-174,0);particles(a.effect,clock);ctx.restore();}
+ if(a.effect!=='storm'&&!(interior&&customInt)){ctx.save();ctx.translate(x-174,0);particles(a.effect,clock);ctx.restore();}
  if(a.bossId&&!current.combatCleared){const floatBoss=a.bossId==='fallen_angel',by=floatBoss?74+Math.sin(clock*2)*3:ROAD_GROUND.encounter-124;paintCombatant(enemyCombatArt({bossId:a.bossId}),x+34,by,124,124);}
  if(!current.combatCleared)(a.creatures||[]).forEach((k,i)=>{const floating=['drone','wing','swarm'].includes(k),left=x+23+i*37,idle=!reduced?Math.round(Math.sin(clock*(floating?3.2:2.4)+i*1.7)*(floating?3:1)):0;if(!floating&&!interior)rect(left+10,ROAD_GROUND.encounter-1,30,2,'#172a3280');paintEnemy(k,left,(floating||interior?131:ROAD_GROUND.encounter-58)+idle,50,58);});
- if(current.npc&&!(encounterCue&&current.npc.id===state.driver))person(current.npc,x+(interior?104:114),interior?147:153,interior?54:43);
- if(!preview&&!passBy&&!encounterCue&&(interior||current.dialogue)){const actor=state.party.find(p=>p.id===state.actorId&&p.hp>0)||state.party.find(p=>p.hp>0);if(actor)person(actor,interior?48:134,interior?157:166,interior?49:38,clock-eventAt<1.5)}
+ if(current.npc&&!(encounterCue&&current.npc.id===state.driver))person(current.npc,x+(interior?104:114),interior?147:153,interior?54:43,false,-1,interior);
+ if(!preview&&!passBy&&!encounterCue&&(interior||current.dialogue)){const actor=state.party.find(p=>p.id===state.actorId&&p.hp>0)||state.party.find(p=>p.hp>0);if(actor)person(actor,interior?48:134,interior?157:166,interior?49:38,clock-eventAt<1.5,1,interior)}
 }
 function updateReadouts(minutes,pose,view,driving){const biome=view.current;const minute=Math.floor(minutes),stamp=minute+':'+Math.round(pose.speed)+':'+biome.name+':'+driving+':'+view.remainingKm;if(stamp===displayMinute)return;displayMinute=stamp;const time=document.getElementById('journey-time'),speedEl=document.getElementById('journey-speed'),place=document.getElementById('journey-place');if(time)time.textContent=`第 ${Math.floor(minute/1440)+1} 天 · ${phaseName(minute)} ${String(Math.floor(minute/60)%24).padStart(2,'0')}:${String(minute%60).padStart(2,'0')}`;if(speedEl)speedEl.textContent=driving?Math.round(pose.speed):0;if(place)place.textContent=biome.name;const distance=document.getElementById('journey-distance'),progress=document.getElementById('journey-progress');if(distance)distance.textContent=view.remainingKm.toLocaleString('en-US');if(progress){const totalKm=view.totalKm||state?.totalKm||1000;progress.style.width=((1-view.remainingKm/totalKm)*100)+'%';progress.parentElement.setAttribute('aria-label','距離樂園還剩 '+view.remainingKm+' 公里');}}
 function frame(time){requestAnimationFrame(frame);if(!canvas?.isConnected||document.hidden){lastTime=time;return}if(time-lastFrame<33)return;const dt=Math.min((time-lastTime)/1000,.08)||.033;lastTime=time;lastFrame=time;clock+=dt;reduced=reducedMotion();
@@ -643,7 +615,7 @@ function frame(time){requestAnimationFrame(frame);if(!canvas?.isConnected||docum
  }
  if(!interior&&(!s.battle||carFight)){if(from.id===to.id)roadside(from);else{ctx.globalAlpha=1-blend;roadside(from);ctx.globalAlpha=blend;roadside(to);ctx.globalAlpha=1;}}
  if(!s.battle||carFight){
-  drawAtmosphereGrade(ctx,{width:W,top:-stageTop,height:stageHeight,light,mood:currentMood,soft:reduced});
+  if(!(interior&&!driving))drawAtmosphereGrade(ctx,{width:W,top:-stageTop,height:stageHeight,light,mood:currentMood,soft:reduced});
   if(!interior&&currentMood.nightGlow>.02){
    const emit=b=>drawRoadsideEmissions(ctx,{seed:s.seed,region:b,travel:roadTravel,seconds:clock,assets,mood:currentMood,soft:reduced});
    if(from.id===to.id)emit(from);else{ctx.save();ctx.globalAlpha=1-blend;emit(from);ctx.globalAlpha=blend;emit(to);ctx.restore();}

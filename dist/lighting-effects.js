@@ -535,3 +535,165 @@ export function drawPlayerVehicleLights(ctx,{carX,carW=190,ground=ROAD_GROUND.pl
  }
  ctx.restore();
 }
+
+const INTERIOR_SHAFTS={
+ crashed_ark:[{x0:192,x1:192,w0:44,w1:124,col:'rgba(104,238,255,',mote:'#8ef6ff',pulse:true}],
+ alien_citadel:[{x0:192,x1:192,w0:38,w1:118,col:'rgba(204,154,255,',mote:'#ecd4ff',pulse:true}],
+ warp_relay:[{x0:192,x1:192,w0:42,w1:126,col:'rgba(138,224,255,',mote:'#9ef4ff',pulse:true}],
+ bio_spire:[
+  {x0:66,x1:66,w0:28,w1:68,col:'rgba(98,242,212,',mote:'#9effdf',pulse:true},
+  {x0:192,x1:192,w0:52,w1:128,col:'rgba(242,138,224,',mote:'#ffb8f0',pulse:true},
+  {x0:318,x1:318,w0:28,w1:68,col:'rgba(98,242,212,',mote:'#9effdf',pulse:true}
+ ],
+ fallout_bunker:[
+  {x0:114,x1:114,w0:22,w1:96,col:'rgba(255,214,126,',mote:'#ffe8a8',flicker:true},
+  {x0:270,x1:270,w0:22,w1:96,col:'rgba(255,214,126,',mote:'#ffe8a8',flicker:true}
+ ],
+ sunken_subway:[{x0:192,x1:192,w0:68,w1:142,col:'rgba(176,238,236,',mote:'#c8f6f2',flicker:true}],
+ observatory:[{x0:204,x1:152,w0:46,w1:112,col:'rgba(178,218,255,',mote:'#dceeff',pulse:true}],
+ amusement_ruin:[
+  {x0:182,x1:206,w0:48,w1:124,col:'rgba(218,162,255,',mote:'#f2d4ff',pulse:true},
+  {x0:188,x1:196,w0:22,w1:74,col:'rgba(255,228,176,',mote:'#fff0c4',pulse:false}
+ ],
+ warehouse:[{x0:190,x1:190,w0:42,w1:122,col:'rgba(255,222,158,',mote:'#ffe8b8',flicker:true}],
+ clinic:[
+  {x0:92,x1:92,w0:38,w1:92,col:'rgba(196,246,232,',mote:'#dcfff4',flicker:false},
+  {x0:290,x1:290,w0:38,w1:92,col:'rgba(196,246,232,',mote:'#dcfff4',flicker:false}
+ ],
+ garage:[
+  {x0:76,x1:76,w0:42,w1:98,col:'rgba(255,228,172,',mote:'#ffebb8',flicker:true},
+  {x0:308,x1:308,w0:42,w1:98,col:'rgba(255,228,172,',mote:'#ffebb8',flicker:true}
+ ],
+ shop:[
+  {x0:162,x1:202,w0:32,w1:76,col:'rgba(255,232,182,',mote:'#fff0c8',pulse:false},
+  {x0:188,x1:188,w0:36,w1:96,col:'rgba(255,212,142,',mote:'#ffe2a6',flicker:false}
+ ],
+ hotel:[{x0:192,x1:192,w0:46,w1:126,col:'rgba(255,208,138,',mote:'#ffe0a8',pulse:true}],
+ laboratory:[
+  {x0:78,x1:78,w0:34,w1:84,col:'rgba(116,238,218,',mote:'#a8f8e8',pulse:true},
+  {x0:298,x1:298,w0:34,w1:84,col:'rgba(164,174,252,',mote:'#d2d8ff',pulse:true}
+ ],
+ ruin:[{x0:192,x1:208,w0:66,w1:138,col:'rgba(232,236,204,',mote:'#f2f0d2',pulse:false}],
+ nest:[
+  {x0:36,x1:44,w0:24,w1:68,col:'rgba(156,236,168,',mote:'#b8f4be',pulse:true},
+  {x0:348,x1:340,w0:24,w1:68,col:'rgba(156,236,168,',mote:'#b8f4be',pulse:true}
+ ]
+};
+
+export function drawIndoorShadow(ctx,box,primaryLightX=192){
+ if(!box)return;
+ const cx=box.x+box.width*.5;
+ const skew=Math.max(-1.1,Math.min(1.1,(cx-primaryLightX)/140));
+ const baseX=box.x+box.width*.14,baseW=Math.max(6,box.width*.72);
+ ctx.save();
+ // Crisp contact ambient occlusion under boots
+ ctx.globalAlpha=.46;ctx.fillStyle='#090d16';
+ ctx.fillRect(Math.round(baseX),Math.round(box.ground-1),Math.round(baseW),3);
+ // Soft 3-step 3D floor cast shadow pushed away from ceiling light
+ for(let i=0;i<3;i++){
+  const t=(i+1)/3;
+  ctx.globalAlpha=.24*(1-i*.28);
+  ctx.fillRect(
+   Math.round(baseX+skew*9*t-2*(1-t)),
+   Math.round(box.ground+1+i*2),
+   Math.round(baseW*(1+.12*t)),
+   2
+  );
+ }
+ ctx.restore();
+}
+
+export function drawInteriorLighting(ctx,{width=384,top=0,height=240,roomY=0,roomH=240,sceneKind='warehouse',siteId=null,alien=false,depth=1,powerLit=false,seconds=0,soft=false}){
+ const shafts=INTERIOR_SHAFTS[siteId]||INTERIOR_SHAFTS[sceneKind]||INTERIOR_SHAFTS.warehouse;
+ const ceilingY=roomY+Math.round(roomH*.10);
+ const floorTopY=roomY+Math.round(roomH*.62);
+ const floorBotY=roomY+Math.round(roomH*.93);
+ ctx.save();
+
+ // 1. 3D architectural side-wall & corner ambient occlusion vignette
+ const leftAO=ctx.createLinearGradient(0,0,58,0);
+ leftAO.addColorStop(0,'rgba(5,8,16,0.46)');leftAO.addColorStop(1,'rgba(5,8,16,0)');
+ ctx.fillStyle=leftAO;ctx.fillRect(0,top,58,height);
+
+ const rightAO=ctx.createLinearGradient(width,0,width-58,0);
+ rightAO.addColorStop(0,'rgba(5,8,16,0.46)');rightAO.addColorStop(1,'rgba(5,8,16,0)');
+ ctx.fillStyle=rightAO;ctx.fillRect(width-58,top,58,height);
+
+ const vertAO=ctx.createLinearGradient(0,top,0,top+height);
+ vertAO.addColorStop(0,'rgba(6,10,18,0.34)');
+ vertAO.addColorStop(0.22,'rgba(6,10,18,0)');
+ vertAO.addColorStop(0.82,'rgba(6,10,18,0)');
+ vertAO.addColorStop(1,'rgba(4,7,14,0.42)');
+ ctx.fillStyle=vertAO;ctx.fillRect(0,top,width,height);
+
+ // 2. Volumetric light shafts & floor specular pools
+ const dimFactor=(depth>=2&&!powerLit)?0.48:(powerLit?1.25:1.0);
+ for(let sIdx=0;sIdx<shafts.length;sIdx++){
+  const sh=shafts[sIdx];
+  let mod=1;
+  if(!soft&&sh.pulse)mod=0.88+0.12*Math.sin(seconds*2.1+sIdx*1.4);
+  if(!soft&&sh.flicker)mod=Math.sin(seconds*13.7+sIdx*3.1)>-0.92?0.96:0.74;
+  const aCone=0.17*dimFactor*mod;
+  const g=ctx.createLinearGradient(sh.x0,ceilingY,sh.x1,floorBotY);
+  g.addColorStop(0,`${sh.col}${(aCone*1.25).toFixed(3)})`);
+  g.addColorStop(0.65,`${sh.col}${(aCone*0.65).toFixed(3)})`);
+  g.addColorStop(1,`${sh.col}0)`);
+  ctx.fillStyle=g;
+  ctx.beginPath();
+  ctx.moveTo(sh.x0-sh.w0*.5,ceilingY);
+  ctx.lineTo(sh.x0+sh.w0*.5,ceilingY);
+  ctx.lineTo(sh.x1+sh.w1*.5,floorBotY);
+  ctx.lineTo(sh.x1-sh.w1*.5,floorBotY);
+  ctx.closePath();
+  ctx.fill();
+
+  // Floor bounce light pool
+  ctx.fillStyle=`${sh.col}${(0.12*dimFactor*mod).toFixed(3)})`;
+  ctx.fillRect(Math.round(sh.x1-sh.w1*.38),floorTopY+10,Math.round(sh.w1*.76),14);
+  ctx.fillStyle=`${sh.col}${(0.09*dimFactor*mod).toFixed(3)})`;
+  ctx.fillRect(Math.round(sh.x1-sh.w1*.22),floorTopY+14,Math.round(sh.w1*.44),7);
+
+  // Floating dust / crystal / spore motes illuminated inside the light cone
+  if(!soft){
+   ctx.fillStyle=sh.mote;
+   for(let m=0;m<5;m++){
+    const u=((m*.21+seconds*.055+sIdx*.13)%1);
+    const lx=sh.x0+(sh.x1-sh.x0)*u+Math.sin(seconds*1.3+m*2.1+sIdx)*(sh.w0*.28+u*14);
+    const ly=ceilingY+10+u*(floorBotY-ceilingY-22);
+    ctx.globalAlpha=0.52*dimFactor*Math.sin(u*Math.PI);
+    ctx.fillRect(Math.round(lx),Math.round(ly),2,2);
+   }
+   ctx.globalAlpha=1;
+  }
+ }
+
+ // 3. Deep-layer exploration darkness & right-pointing explorer flashlight cone (Layers 2 & 3)
+ if(powerLit){
+  const glowCol=alien?'rgba(108,242,255,0.12)':'rgba(255,226,162,0.12)';
+  const rg=ctx.createLinearGradient(0,top,0,top+height);
+  rg.addColorStop(0,'rgba(12,20,30,0.08)');rg.addColorStop(0.4,glowCol);rg.addColorStop(1,'rgba(8,14,22,0.14)');
+  ctx.fillStyle=rg;ctx.fillRect(0,top,width,height);
+ }else if(depth>=2){
+  const darkAlpha=depth>=3?0.46:0.32;
+  ctx.fillStyle=`rgba(5,9,18,${darkAlpha})`;
+  ctx.fillRect(0,top,width,height);
+  // Directional 16-bit flashlight beam sweeping RIGHTWARD from the explorer at x=72
+  const sway=soft?0:Math.sin(seconds*1.9)*7;
+  const beamGrad=ctx.createLinearGradient(70,172,348,148+sway);
+  beamGrad.addColorStop(0,alien?'rgba(184,248,255,0.30)':'rgba(255,234,176,0.30)');
+  beamGrad.addColorStop(0.65,alien?'rgba(140,236,255,0.14)':'rgba(255,224,152,0.14)');
+  beamGrad.addColorStop(1,'rgba(255,224,152,0)');
+  ctx.fillStyle=beamGrad;
+  ctx.beginPath();
+  ctx.moveTo(70,168);ctx.lineTo(348,98+sway);ctx.lineTo(364,196+sway);ctx.lineTo(70,176);
+  ctx.closePath();ctx.fill();
+
+  // Bright inner flashlight core + floor hit spot
+  ctx.globalAlpha=.14;ctx.fillStyle='#fff9e4';
+  ctx.beginPath();ctx.moveTo(70,170);ctx.lineTo(268,124+sway);ctx.lineTo(282,180+sway);ctx.lineTo(70,174);ctx.closePath();ctx.fill();
+  ctx.globalAlpha=.16;ctx.fillStyle=alien?'#9ef6ff':'#ffe7a8';
+  ctx.fillRect(168,186+Math.round(sway*.25),118,8);
+  ctx.globalAlpha=1;
+ }
+ ctx.restore();
+}
