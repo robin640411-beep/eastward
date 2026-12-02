@@ -43,10 +43,10 @@ test('a pending legacy pickup pays exactly once; an empty legacy option list nev
  const reloaded=new Game(data,structuredClone(loaded.s));assert.equal(reloaded.s.resources.medicine,before+1);
  old.current.event.options=[];assert.equal(new Game(data,old).s.resources.medicine,before);
 });
-test('caps, spare fuel and scavenging bonuses appear in the actual receipt',()=>{
+test('caps, legacy fuel-to-hull conversion and scavenging bonuses appear in the actual receipt',()=>{
  const g=game();g.s.vehicle.hp=g.s.vehicle.maxHp-2;encounter(g,'road_008');assert.match(g.s.notice,/修復車況 \+2/);
  g.actor().profession='scavenger';g.actor().flaw='restless';const scrap=g.s.resources.scrap;encounter(g,'road_013');assert.equal(g.s.resources.scrap,scrap+3);assert.match(g.s.notice,/廢料 ×3/);
- g.add('fuel',100);const fuel=g.availableFuel();encounter(g,'road_032');assert.equal(g.availableFuel(),fuel+5);assert.match(g.s.notice,/汽油 ×5/);
+ g.s.vehicle.hp=g.s.vehicle.maxHp-3;const scrapBefore=g.s.resources.scrap;encounter(g,'road_032');assert.equal(g.s.vehicle.hp,g.s.vehicle.maxHp);assert(g.s.resources.scrap>scrapBefore);assert.match(g.s.notice,/補強車體 \+3/);
 });
 test('free care only asks which injured person to treat and does not charge or heal twice',()=>{
  const g=game(),p=g.actor(),q=g.person('alien','medic');g.s.party.push(q);p.hp-=2;q.hp-=3;encounter(g,'road_015');g.enterBuilding();
@@ -60,5 +60,5 @@ test('shops, hostile benefactors and meaningful specialist alternatives keep the
  assert(!tech.s.current.rewardReceipt);assert.deepEqual(encounterCommands(tech,display).map(o=>o.args),['take','reward_specialist']);
  const minutes=tech.s.minutes;assert(tech.choose('reward_specialist'));assert.equal(tech.s.minutes,minutes+5);assert(!tech.choose('take'));
  const enemy=game(),original=enemy.oracle.bind(enemy);enemy.oracle=key=>key==='road_event'?{roll:31,event:'road_031'}:key==='npc_attitude'?{value:'敵對'}:original(key);
- enemy.s.frames=[{kind:'road',count:0}];const fuel=enemy.availableFuel();enemy.nextEvent();assert(enemy.s.battle);assert(!enemy.collectReward());assert.equal(enemy.availableFuel(),fuel);
+ enemy.s.frames=[{kind:'road',count:0}];const scrap=enemy.s.resources.scrap;enemy.nextEvent();assert(enemy.s.battle);assert(!enemy.collectReward());assert.equal(enemy.s.resources.scrap,scrap);
 });

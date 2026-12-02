@@ -10,7 +10,7 @@ export function encounterCommands(g,display){const s=g.s,c=s?.current,commands=[
   add('上前攀談 · 5 分鐘','talk');
   if(c.begRequest&&!c.charityGiven){
    const req=c.begRequest;
-   const canGive=req.kind==='medicine'?s.resources.medicine>=req.amount:req.kind==='fuel'?g.availableFuel()>=req.amount:req.kind==='scrap'?s.resources.scrap>=req.amount:s.inventory.length>=req.amount;
+   const canGive=req.kind==='medicine'?s.resources.medicine>=req.amount:req.kind==='scrap'?s.resources.scrap>=req.amount:s.inventory.length>=req.amount;
    add(`施捨對方 · ${req.label}`,'giveCharity','','',!canGive);
   }else if(vignette){
    add(vignette.label,vignette.action,'',vignette.style||'',!!vignette.disabled);
@@ -29,7 +29,7 @@ export function encounterCommands(g,display){const s=g.s,c=s?.current,commands=[
   if(s.party.filter(q=>q.hp>0&&!q.asleep).length>1)add('由 '+g.actor().name+' 交涉 · 換人','cycleActor','','quiet');
   return commands;
  }
- for(const o of g.options()){const cost=Object.entries(g.optionCosts(g.preparedOption(o))).map(([k,v])=>' · '+v+' '+({fuel:'汽油',scrap:'廢料',medicine:'藥品',stamina:'體力'}[k]||k)).join('');add(o.label+cost,'choose',o.id,o.deepMeta?.kind==='layer2_spec'||(o.deepMeta?.kind==='layer3_core'&&o.deepMeta?.specialistName)?'special-command':'',!g.canChoose(o));}
+ for(const o of g.options()){const cost=Object.entries(g.optionCosts(g.preparedOption(o))).map(([k,v])=>' · '+v+' '+({hull:'車況磨損',scrap:'廢料',medicine:'藥品',stamina:'體力'}[k]||k)).join('');add(o.label+cost,'choose',o.id,o.deepMeta?.kind==='layer2_spec'||(o.deepMeta?.kind==='layer3_core'&&o.deepMeta?.specialistName)?'special-command':'',!g.canChoose(o));}
  if(c.carePending)return commands;
  if(!c.building&&c.event.options?.length&&c.event.reward_alternative){
   const specialist=g.rewardSpecialist();

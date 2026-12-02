@@ -1,5 +1,5 @@
 import {ORIGINS} from './origin-catalog.js';
-import {STARTER_VEHICLES,starterVehicle} from './vehicle-runtime.js';
+import {starterVehicle} from './vehicle-runtime.js';
 import {destinationAt} from './route-runtime.js';
 import {authorProloguePast,authorPrologueMotive,authorPrologueVehicle} from './storybook.js';
 
@@ -19,7 +19,7 @@ export function originPages(g){
  return [
   {title:`背景 · ${o.past.title}`,text:`${o.past.text}${pastQuip}`},
   {title:`動機 · ${o.motive.title}`,text:`${o.motive.text}${motiveQuip}`},
-  {title:`座駕 · ${v.name}`,text:`${p.name}清點著這輛「${v.name}」的家當：${v.seats} 席座艙 · 汽油 ${g.s.resources.fuel} / ${v.capacity} · 車況 ${g.s.vehicle.hp} / ${g.s.vehicle.maxHp}\n裝甲 ${v.armor} · ${v.weapon.name}（傷害加成 +${v.weapon.bonus}）\n車體還能改裝 ${v.limit-v.used} 次。${p.name}就帶著這點少得可憐的本錢，準備發動引擎前往${dest}。${vehicleQuip}`}
+  {title:`座駕 · ${v.name}`,text:`${p.name}清點著這輛「${v.name}」的家當：${v.seats} 席座艙 · 車況 ${g.s.vehicle.hp} / ${g.s.vehicle.maxHp}\n裝甲 ${v.armor} · ${v.weapon.name}（傷害加成 +${v.weapon.bonus}）\n車體還能改裝 ${v.limit-v.used} 次。${p.name}就帶著這點少得可憐的本錢，準備發動引擎前往${dest}。${vehicleQuip}`}
  ];
 }
 
@@ -30,7 +30,6 @@ export function installOrigins(Game){
   const render=r=>({...r,text:r.text.replaceAll('{paradise}',destinationAt(s).name).replaceAll('{hero}',p.name)});
   p.origin={pastRoll,motiveRoll,past:render(ORIGINS.past.rows[pastRoll-1]),motive:render(ORIGINS.motive.rows[motiveRoll-1])};
   s.startingVehicleRoll=vehicleRoll;s.vehicle=starterVehicle(vehicleRoll);
-  s.resources.fuel=STARTER_VEHICLES[vehicleRoll-1].fuel;s.resources.fuelReserve=0;
   s.prologue={step:0};s.mode='prologue';
   // Keep s.messages clean during prologue so opening pages are never repeated once driving begins.
   s.messages=[];s.messageSerial=0;s.journeyFlow.notice=s.notice;

@@ -42,15 +42,15 @@ CATEGORIES = [
         "d12": 1,
         "id": "cat_01",
         "name": "據點補給與交易",
-        "desc": "公路沿線仍亮著燈火的加油站、雜貨鋪、診所、修車廠與廢土市集。",
+        "desc": "公路沿線仍亮著燈火的保養驛站、雜貨鋪、診所、修車廠與廢土市集。",
         "archetypes": [
             {
-                "artRef": "road_001", "building": True, "placeSuffix": "加油站", "npc": True, "polarity": "good",
+                "artRef": "road_001", "building": True, "placeSuffix": "保養站", "npc": True, "polarity": "good",
                 "places": ["紅鐵皮", "斜頂", "雙泵", "舊國道", "斷霓虹", "白線", "風蝕", "碎玻璃", "鏽桶", "高架下"],
-                "noun": "加油站",
-                "intro": "褪色的雨棚下還掛著手寫油價木牌，{place}加油站的地下儲槽顯然還存著戰前餘油，站主提著油管在陰影裡打量來車。",
+                "noun": "保養驛站",
+                "intro": "褪色的雨棚下還掛著手寫價目木牌，{place}保養驛站的棚架裡堆著防撞鋼板與乾糧補給，站主提著扳手在陰影裡打量來車。",
                 "options": lambda p: [
-                    opt("service", "靠邊停車，詢問油價與補給", [{"op": "open_service", "service": "fuel_shop"}], f"{{party}}把車停進{p}加油站，準備和站主談一筆加油買賣。"),
+                    opt("service", "靠邊停車，詢問板金修補與補給", [{"op": "open_service", "service": "fuel_shop"}], f"{{party}}把車停進{p}保養驛站，準備和站主談一筆修補與補給買賣。"),
                     opt("leave", "鳴笛致意，直接開過去", [], "{party}沒有停留，沿著公路繼續向東。"),
                 ],
             },
@@ -203,7 +203,7 @@ CATEGORIES = [
                 "intro": "{place}有位拿著雙筒望遠鏡的斥候正記錄遠方的動靜，筆記本裡畫滿了密密麻麻的怪物出沒標記。",
                 "options": lambda p: [
                     opt("talk", "上前攀談交換情報", [{"op": "npc_interaction", "service": "npc_trade"}], "{party}放慢腳步靠近，向斥候打聽前方路段的危險。"),
-                    opt("trade_fuel", "用 2 點汽油換取秘藏補給", [{"op": "resource", "key": "fuel", "amount": -2}, {"op": "oracle", "table": "equipment"}], "斥候收下汽油，從背包深處翻出一件保養良好的裝備交給{party}。", [{"resource": "fuel", "minimum": 2}]),
+                    opt("trade_scrap", "用 2 份廢料換取秘藏補給", [{"op": "resource", "key": "scrap", "amount": -2}, {"op": "oracle", "table": "equipment"}], "斥候收下廢料，從背包深處翻出一件保養良好的裝備交給{party}。", [{"resource": "scrap", "minimum": 2}]),
                     opt("leave", "不想惹麻煩，繞道離開", [], "{party}保持距離駛離了這片高地。"),
                 ],
             },
@@ -306,7 +306,7 @@ CATEGORIES = [
                 "intro": "{place}軍用庫房的圓形防爆門斜斜卡死在門框上，裡頭幽暗深邃，牆上的軍規編號暗示底下還有更深的儲藏區。",
                 "options": lambda p: [
                     opt("raid", "小心避開絆線搜索外層裝備架", [check_eff("defense", 55, [{"op": "oracle", "table": "equipment"}, {"op": "resource", "key": "scrap", "amount": 2}], [{"op": "damage", "target": "party", "amount": 3}, {"op": "resource", "key": "scrap", "amount": 1}])], "{party}打亮手電筒摸索外層軍械架。"),
-                    opt("quick", "拎走入口處整齊堆放的備用油桶", [{"op": "resource", "key": "fuel", "amount": 3}], "{party}在入口處搬走幾桶軍用油罐。"),
+                    opt("quick", "搬走入口處整齊堆放的備用裝甲板與零件", [{"op": "heal", "target": "vehicle", "amount": 4}, {"op": "resource", "key": "scrap", "amount": 2}], "{party}在入口處搬走幾塊軍規防撞板金並順手補強車身。"),
                     opt("leave", "暫不亂動外層機關", [], "{party}先觀察四周動靜，決定下一步。"),
                 ],
             },
@@ -317,7 +317,7 @@ CATEGORIES = [
                 "intro": "一輛{place}廢棄巴士橫在路肩草叢裡，車廂內塞滿撤離時期留下的書包、毛毯與沒帶走的乾糧盒。",
                 "options": lambda p: [
                     opt("search", "上車翻找可用的醫藥與物資", [{"op": "resource", "key": "medicine", "amount": 1}, {"op": "resource", "key": "scrap", "amount": 2}], "{party}在座椅底下找到一個還沒開封的急救盒與零件。"),
-                    opt("siphon", "抽乾巴士油箱的殘油", [{"op": "resource", "key": "fuel", "amount": 4}, {"op": "world_minutes", "amount": 25}], "{party}用軟管耐心抽出油箱底部的剩餘汽油。"),
+                    opt("siphon", "拆下巴士完好的車體護板與備料", [{"op": "heal", "target": "vehicle", "amount": 5}, {"op": "resource", "key": "scrap", "amount": 2}, {"op": "world_minutes", "amount": 25}], "{party}花時間拆下厚實車身護板，替座駕補強了結構。"),
                     opt("leave", "保持原狀，安靜離開", [], "{party}看了一眼車窗上的小手印，默默發車。"),
                 ],
             },
@@ -358,7 +358,7 @@ CATEGORIES = [
                 "intro": "{place}停著一輛積滿灰塵卻外觀完整的無主車輛，輪胎還沒完全漏氣，鑰匙甚至還插在電門上。",
                 "options": lambda p: [
                     opt("inspect", "檢查車況看能不能換開這台車", [{"op": "oracle", "table": "vehicle"}], "{party}拉開車門試轉電門，發動機居然真的咳嗽了兩聲！"),
-                    opt("siphon", "不換車，只抽汽油跟拆零件", [{"op": "resource", "key": "fuel", "amount": 4}, {"op": "resource", "key": "scrap", "amount": 2}], "{party}把車上的汽油和堪用零件搜刮一空。"),
+                    opt("siphon", "不換車，拆下護板補強愛車並回收零件", [{"op": "heal", "target": "vehicle", "amount": 5}, {"op": "resource", "key": "scrap", "amount": 3}], "{party}把車上的完好板金與堪用零件搜刮一空。"),
                 ],
             },
             {
@@ -407,7 +407,7 @@ CATEGORIES = [
                 "intro": "一顆子彈突然擦過車頂迸出火星！{place}閃過一道瞄準鏡反光，有人正把這段公路當成私人狩獵場！",
                 "options": lambda p: [
                     opt("rush", "停車找掩護反擊狙擊手", [{"op": "combat", "mode": "character"}], "{party}立刻壓低身子衝向掩體，反手壓制高處的槍手！"),
-                    opt("speed", "伏低身子猛踩油門衝過射界", [check_eff("speed", 55, [{"op": "resource", "key": "fuel", "amount": -1}], [{"op": "damage", "target": "vehicle", "amount": 5}])], "{party}死命趴低方向盤，踩盡油門衝出火力範圍。"),
+                    opt("speed", "伏低身子猛踩油門衝過射界", [check_eff("speed", 55, [{"op": "stamina_cost", "amount": 1}], [{"op": "damage", "target": "vehicle", "amount": 5}])], "{party}死命趴低方向盤，踩盡油門衝出火力範圍。"),
                 ],
             },
             {
@@ -424,11 +424,11 @@ CATEGORIES = [
                 "artRef": "road_052", "building": False, "npc": False, "polarity": "bad",
                 "places": ["鏽蝕", "塗鴉", "鐵門", "私設", "武裝", "荒橋", "峽谷", "鐵道", "山道", "廢城"],
                 "noun": "私設收費站",
-                "intro": "{place}私設收費站掛著骷髏旗，幾個叼著菸的幫派打手擋在升降桿前：「過去這條線，要麼留下汽油，要麼留下車胎！」",
+                "intro": "{place}私設收費站掛著骷髏旗，幾個叼著菸的幫派打手擋在升降桿前：「過去這條線，要麼留下廢料過路費，要麼留下車胎！」",
                 "options": lambda p: [
-                    opt("pay_fuel", "交出 3 點汽油花錢消災", [{"op": "resource", "key": "fuel", "amount": -3}], "{party}忍氣吞聲抽出三點汽油，升降桿這才慢吞吞升起。", [{"resource": "fuel", "minimum": 3}]),
+                    opt("pay_scrap", "交出 3 份廢料花錢消災", [{"op": "resource", "key": "scrap", "amount": -3}], "{party}忍氣吞聲丟出三份廢料，升降桿這才慢吞吞升起。", [{"resource": "scrap", "minimum": 3}]),
                     opt("fight", "掀翻收費站硬闖過去", [{"op": "combat", "mode": "character"}], "{party}拒絕向地頭蛇低頭，直接開戰！"),
-                    opt("detour", "調頭繞行偏僻小路（耗油 2）", [{"op": "travel_cost", "fuel": 2}], "{party}懶得跟這群流氓糾纏，繞遠路避開了收費站。", [{"resource": "fuel", "minimum": 2}]),
+                    opt("detour", "調頭繞行顛簸偏僻小路", [{"op": "travel_cost", "hull": 2}], "{party}懶得跟這群流氓糾纏，繞遠路避開了收費站。"),
                 ],
             },
             {
@@ -444,11 +444,11 @@ CATEGORIES = [
             {
                 "artRef": "road_068", "building": False, "npc": False, "polarity": "bad",
                 "places": ["沙塵中", "鐵橋上", "峽道內", "荒村外", "夜幕下", "油田旁", "廢機場", "鹽灘上", "斷垣邊", "泥濘道"],
-                "noun": "奪油車隊",
-                "intro": "{place}衝出一輛裝著鐵撞角的奪油改裝車，車斗上的武裝分子正揮舞鐵鉤，企圖鉤住車尾強行逼停！",
+                "noun": "拆車掠奪隊",
+                "intro": "{place}衝出一輛裝著鐵撞角的拆車改裝車，車斗上的武裝分子正揮舞鐵鉤，企圖鉤住車尾強行逼停拆車！",
                 "options": lambda p: [
-                    opt("fight", "進入高速車輛攻防戰", [{"op": "combat", "mode": "vehicle"}], "{party}猛打方向盤躲開鐵鉤，與奪油車隊展開高速對決！"),
-                    opt("bribe", "甩出 2 點汽油引開他們", [{"op": "resource", "key": "fuel", "amount": -2}], "{party}把備用油桶滾出車外，奪油匪徒立刻急煞搶油，趁機脫身。", [{"resource": "fuel", "minimum": 2}]),
+                    opt("fight", "進入高速車輛攻防戰", [{"op": "combat", "mode": "vehicle"}], "{party}猛打方向盤躲開鐵鉤，與拆車掠奪隊展開高速對決！"),
+                    opt("bribe", "甩出 2 份廢料引開他們", [{"op": "resource", "key": "scrap", "amount": -2}], "{party}把一袋零件廢料甩出車外，掠奪匪徒立刻急煞搶貨，趁機脫身。", [{"resource": "scrap", "minimum": 2}]),
                 ],
             },
             {
@@ -515,7 +515,7 @@ CATEGORIES = [
                 "noun": "墜毀外星母艦",
                 "intro": "一艘龐大的流線型外星宇宙飛船斜插在{place}，紫黑色的生物合金艦體裂開一道散發幽藍冷霧的氣密艙門，裡頭隱約傳來低沉的脈動聲。",
                 "options": lambda p: [
-                    opt("salvage_hull", "在外層氣密艙拆解異星合金與能源液", [{"op": "resource", "key": "scrap", "amount": 3}, {"op": "resource", "key": "fuel", "amount": 2}], f"{{party}}踏入{p}外星飛船冰冷的外艙，拆下幾塊閃爍微光的異星金屬板。"),
+                    opt("salvage_hull", "在外層氣密艙拆解異星合金與修補板材", [{"op": "resource", "key": "scrap", "amount": 4}, {"op": "heal", "target": "vehicle", "amount": 3}], f"{{party}}踏入{p}外星飛船冰冷的外艙，拆下幾塊閃爍微光的異星金屬板補強車身。"),
                     opt("scan_console", "觸碰外艙懸浮的全息星圖台", [check_eff("psyche", 48, [{"op": "reveal_history"}, {"op": "heal", "target": "party", "amount": 3}], [{"op": "stamina_cost", "amount": 1}])], "{party}注視著空氣中緩緩旋轉的陌生星系投影。"),
                     opt("hold", "保持警戒，觀察通往艦體深處的肋骨長廊", [], "{party}握緊手電筒，聽見飛船更深處傳來規律的機械呼吸聲。"),
                 ],
@@ -580,7 +580,7 @@ CATEGORIES = [
                 "intro": "{place}冒出一串墨綠色氣泡，幾頭渾身滴落腐蝕黏液的變異生物爬上路肩，所過之處柏油滋滋作響！",
                 "options": lambda p: [
                     opt("fight", "拉開距離消滅變異體", [{"op": "combat", "mode": "character"}], "{party}避免被黏液濺到，舉起武器展開清理！"),
-                    opt("detour", "立刻倒車繞開毒沼（耗油 2）", [{"op": "travel_cost", "fuel": 2}], "{party}不敢讓輪胎沾上腐蝕黏液，趕緊繞路而行。", [{"resource": "fuel", "minimum": 2}]),
+                    opt("detour", "立刻倒車繞開毒沼", [{"op": "travel_cost", "hull": 2}], "{party}不敢讓輪胎沾上腐蝕黏液，趕緊走碎石坡繞路而行。"),
                 ],
             },
             {
@@ -618,7 +618,7 @@ CATEGORIES = [
                 "intro": "地平線升起一堵{place}沙塵暴高牆，能見度瞬間掉到三公尺以內，狂風把砂礫狠狠拍打在車窗上！",
                 "options": lambda p: [
                     opt("wait", "拉手煞車熄火原地等待（消耗 60 分鐘）", [{"op": "world_minutes", "amount": 60}, {"op": "stamina_cost", "amount": 1}], "{party}用布條塞住車門縫，在搖晃的車廂裡熬過了沙塵暴。"),
-                    opt("drive", "憑方向感慢慢摸黑前進", [check_eff("speed", 55, [{"op": "resource", "key": "fuel", "amount": -1}], [{"op": "damage", "target": "vehicle", "amount": 4}, {"op": "resource", "key": "fuel", "amount": -2}])], "{party}打起雙黃燈，死盯著路肩白線一點點往前挪。"),
+                    opt("drive", "憑方向感慢慢摸黑前進", [check_eff("speed", 55, [{"op": "stamina_cost", "amount": 1}], [{"op": "damage", "target": "vehicle", "amount": 4}])], "{party}打起雙黃燈，死盯著路肩白線一點點往前挪。"),
                 ],
             },
             {
@@ -627,7 +627,7 @@ CATEGORIES = [
                 "noun": "乾雷風暴",
                 "intro": "烏雲在頭頂翻滾卻一滴雨也沒落，一道道{place}乾雷接連劈在路旁電線桿上，整輛車的金屬外殼都開始滋滋放電！",
                 "options": lambda p: [
-                    opt("ground", "遠離高大鐵塔慢慢繞行（耗油 1）", [{"op": "travel_cost", "fuel": 1}, {"op": "world_minutes", "amount": 25}], "{party}避開高壓電線與鐵塔，有驚無險地繞過雷擊區。", [{"resource": "fuel", "minimum": 1}]),
+                    opt("ground", "遠離高大鐵塔走顛簸土路繞行", [{"op": "travel_cost", "hull": 1}, {"op": "world_minutes", "amount": 25}], "{party}避開高壓電線與鐵塔，有驚無險地繞過雷擊區。"),
                     opt("dash", "全速衝過雷雲籠罩區", [check_eff("speed", 55, [], [{"op": "damage", "target": "vehicle", "amount": 4}, {"op": "damage", "target": "actor", "amount": 2}])], "{party}在閃電交織的公路上狂飆突圍！"),
                 ],
             },
@@ -678,7 +678,7 @@ CATEGORIES = [
                 "intro": "天空中飄下{place}灰燼，很快把路面蓋成一片死寂的灰白色，空氣濾芯隨時可能被徹底堵死。",
                 "options": lambda p: [
                     opt("clean", "停車包布清理進氣口（消耗 30 分鐘）", [{"op": "world_minutes", "amount": 30}, {"op": "stamina_cost", "amount": 1}], "{party}拿舊衣紮住進氣濾網，避免引擎吸入過多灰燼。"),
-                    opt("push", "直接開過去（耗油 2）", [{"op": "travel_cost", "fuel": 2}], "進氣不順讓油耗暴增，好在車子順利穿出了灰燼區。", [{"resource": "fuel", "minimum": 2}]),
+                    opt("push", "直接硬衝過去", [{"op": "travel_cost", "hull": 2}], "飛揚灰燼與碎礫刮磨著底盤，好在車子順利穿出了灰燼區。"),
                 ],
             },
             {
@@ -687,7 +687,7 @@ CATEGORIES = [
                 "noun": "暴雨洪流",
                 "intro": "{place}瞬間淹過半個車輪高度，混濁的泥水夾著斷木橫掃路面，排氣管一旦進水整輛車就會徹底報銷！",
                 "options": lambda p: [
-                    opt("high", "繞上高處山路避水（耗油 2）", [{"op": "travel_cost", "fuel": 2}, {"op": "world_minutes", "amount": 30}], "{party}及時轉上高地便道，看著洪水在下方奔騰。", [{"resource": "fuel", "minimum": 2}]),
+                    opt("high", "繞上碎石高處山路避水", [{"op": "travel_cost", "hull": 2}, {"op": "world_minutes", "amount": 30}], "{party}及時轉上高地便道，看著洪水在下方奔騰。"),
                     opt("ford", "保持高轉速強行涉水", [check_eff("speed", 55, [], [{"op": "damage", "target": "vehicle", "amount": 5}])], "{party}一鼓作氣踩住油門，激起兩道高高水花衝過洪流！"),
                 ],
             },
@@ -715,7 +715,7 @@ CATEGORIES = [
                 "noun": "斷橋阻路",
                 "intro": "橫跨前方的{place}大橋在十年前的轟炸中攔腰折斷，裸露鋼筋在風裡低鳴，車隊只能尋找其他過河辦法。",
                 "options": lambda p: [
-                    opt("detour", "沿河岸便道繞遠路（耗油 3）", [{"op": "travel_cost", "fuel": 3}, {"op": "world_minutes", "amount": 40}], "{party}調轉車頭順著顛簸河岸繞了一大圈，終於回到對岸主路。", [{"resource": "fuel", "minimum": 3}]),
+                    opt("detour", "沿顛簸河岸便道繞遠路", [{"op": "travel_cost", "hull": 3}, {"op": "world_minutes", "amount": 40}], "{party}調轉車頭順著顛簸河岸繞了一大圈，終於回到對岸主路。"),
                     opt("bridge", "用廢料臨時鋪木板硬過窄墩", [{"op": "resource", "key": "scrap", "amount": -2}, {"op": "stamina_cost", "amount": 2}], "{party}汗流浹背搭出臨時跳板，驚險把車開過斷口。", [{"resource": "scrap", "minimum": 2}]),
                 ],
             },
@@ -726,7 +726,7 @@ CATEGORIES = [
                 "intro": "{place}隧道口堆滿塌落的水泥塊與變形車架，只剩一條勉強能塞進車身的窄縫，頭頂碎石還在偶爾掉落。",
                 "options": lambda p: [
                     opt("clear", "下車合力搬開碎石清路（消耗 2 點體力）", [{"op": "stamina_cost", "amount": 2}, {"op": "world_minutes", "amount": 35}], "{party}同心協力挪開擋路巨石，平安穿過了隧道。"),
-                    opt("detour", "改走翻山舊道（耗油 2）", [{"op": "travel_cost", "fuel": 2}], "{party}不想被活埋在隧道裡，耗油翻過了山頭。", [{"resource": "fuel", "minimum": 2}]),
+                    opt("detour", "改走翻山碎石舊道", [{"op": "travel_cost", "hull": 2}], "{party}不想被活埋在隧道裡，沿著崎嶇山路翻過了山頭。"),
                 ],
             },
             {
@@ -746,7 +746,7 @@ CATEGORIES = [
                 "intro": "輪胎忽然一沉，整輛車陷進了偽裝在乾硬表土下的{place}，油門越踩輪子打滑得越厲害！",
                 "options": lambda p: [
                     opt("push", "下車墊石頭合力推車（消耗 2 點體力）", [{"op": "stamina_cost", "amount": 2}, {"op": "world_minutes", "amount": 30}], "{party}渾身濺滿泥點，總算把車推回硬地。"),
-                    opt("rev", "猛轟油門硬衝脫困（耗油 2）", [{"op": "travel_cost", "fuel": 2}], "引擎咆哮著噴出大片黑煙，總算甩開泥漿衝了出來。", [{"resource": "fuel", "minimum": 2}]),
+                    opt("rev", "猛轟油門硬衝脫困", [{"op": "travel_cost", "hull": 2}], "引擎咆哮著噴出大片泥漿，底盤刮過暗石但總算衝了出來。"),
                 ],
             },
             {
@@ -756,7 +756,7 @@ CATEGORIES = [
                 "intro": "一輛生鏽的{place}側翻在公路正中央，把雙向車道堵得嚴嚴實實，車體旁還散落著各種雜物。",
                 "options": lambda p: [
                     opt("squeeze", "貼著路肩慢速硬擠過去", [check_eff("speed", 50, [{"op": "resource", "key": "scrap", "amount": 1}], [{"op": "damage", "target": "vehicle", "amount": 3}])], "{party}收起後照鏡，小心翼翼貼著邊緣磨過去。"),
-                    opt("loot_detour", "順手翻找殘骸再繞路（耗油 1）", [{"op": "travel_cost", "fuel": 1}, {"op": "oracle", "table": "supplies"}], "{party}先從車頭翻出點物資，再繞道而行。", [{"resource": "fuel", "minimum": 1}]),
+                    opt("loot_detour", "順手翻找殘骸再走便道繞路", [{"op": "travel_cost", "hull": 1}, {"op": "oracle", "table": "supplies"}], "{party}先從車頭翻出點物資，再從路肩碎石坡繞道而行。"),
                 ],
             },
             {
@@ -775,7 +775,7 @@ CATEGORIES = [
                 "noun": "路面塌陷",
                 "intro": "前方柏油路憑空缺了一大塊，露出黑漆漆的{place}，要不是煞車踩得夠快，整輛車差點直接栽下去！",
                 "options": lambda p: [
-                    opt("detour", "倒車尋找支線繞行（耗油 2）", [{"op": "travel_cost", "fuel": 2}], "{party}倒退幾百公尺轉進小路，安全繞過塌陷區。", [{"resource": "fuel", "minimum": 2}]),
+                    opt("detour", "倒車尋找顛簸支線繞行", [{"op": "travel_cost", "hull": 2}], "{party}倒退幾百公尺轉進小路，安全繞過塌陷區。"),
                     opt("edge", "貼著僅剩的狹窄路沿慢行", [check_eff("speed", 55, [], [{"op": "damage", "target": "vehicle", "amount": 4}])], "輪胎離懸崖只剩半個手掌寬，{party}冷汗直流地開了過去。"),
                 ],
             },
@@ -786,7 +786,7 @@ CATEGORIES = [
                 "intro": "十年前人們逃離城市時留下的{place}至今仍綿延數百公尺，一輛輛空車像石化的甲蟲般佔滿整條公路。",
                 "options": lambda p: [
                     opt("weave", "耐著性子在車縫間繞行（消耗 30 分鐘）", [{"op": "world_minutes", "amount": 30}], "{party}左拐右彎穿過死寂的車海，總算重見開闊路面。"),
-                    opt("scavenge", "順手搜刮幾輛車的油箱與置物箱", [{"op": "resource", "key": "fuel", "amount": 2}, {"op": "resource", "key": "scrap", "amount": 2}, {"op": "world_minutes", "amount": 40}], "{party}在幾輛無主車裡翻出殘油與零散工具。"),
+                    opt("scavenge", "順手拆幾輛車的護板與置物箱", [{"op": "heal", "target": "vehicle", "amount": 3}, {"op": "resource", "key": "scrap", "amount": 3}, {"op": "world_minutes", "amount": 40}], "{party}在幾輛無主車裡拆下完好鈑金與零散工具。"),
                 ],
             },
             {
@@ -972,7 +972,7 @@ CATEGORIES = [
                 "noun": "時間迴圈錯覺",
                 "intro": "明明已經開了十分鐘，窗外卻第三次出現了{place}——儀表板上的電子鐘更是在同一分鐘之間反覆跳動！",
                 "options": lambda p: [
-                    opt("break", "以心靈意志鎖定真實方向突圍", [check_eff("psyche", 50, [{"op": "reveal_history"}], [{"op": "travel_cost", "fuel": 2}])], "{party}閉上眼憑直覺踩下油門，試圖撕破這層詭異的空間摺疊。"),
+                    opt("break", "以心靈意志鎖定真實方向突圍", [check_eff("psyche", 50, [{"op": "reveal_history"}], [{"op": "travel_cost", "hull": 2}])], "{party}閉上眼憑直覺踩下油門，試圖撕破這層詭異的空間摺疊。"),
                     opt("wait", "原地熄火等空間異常消散（消耗 45 分鐘）", [{"op": "world_minutes", "amount": 45}], "一陣微風拂過，前方的公路終於恢復正常延伸。"),
                 ],
             },
@@ -1052,7 +1052,7 @@ CATEGORIES = [
                 "intro": "{place}正上演一場明目張膽的搶劫——幾名持刀掠奪者把一名無助的旅人逼在牆角，正準備搶走他的全部家當！",
                 "options": lambda p: [
                     opt("intervene", "拔刀相助擊退掠奪者", [{"op": "morality", "delta": 12}, {"op": "combat", "mode": "character"}], "{party}一聲喝斥衝上前去，替受害者擋下刀鋒！"),
-                    opt("join", "趁亂分一杯羹搶走物資", [{"op": "morality", "delta": -18}, {"op": "resource", "key": "scrap", "amount": 4}, {"op": "resource", "key": "fuel", "amount": 2}], "{party}趁亂撈走大批物資揚長而去，道德底線又往下掉了一截。"),
+                    opt("join", "趁亂分一杯羹搶走物資", [{"op": "morality", "delta": -18}, {"op": "resource", "key": "scrap", "amount": 6}], "{party}趁亂撈走大批物資揚長而去，道德底線又往下掉了一截。"),
                     opt("ignore", "事不關己，踩油門繞過", [{"op": "morality", "delta": -3}], "{party}目不斜視地開過現場。"),
                 ],
             },
@@ -1070,12 +1070,12 @@ CATEGORIES = [
             {
                 "artRef": "road_018", "building": False, "npc": True, "polarity": "neutral",
                 "places": ["荒原路肩", "上坡半腰", "鹽灘邊", "峽谷直道", "廢城外", "鐵橋頭", "高架下", "沙路旁", "林道口", "收費亭旁"],
-                "noun": "斷油求援家庭",
-                "intro": "{place}停著一輛熄火的舊休旅車，車主焦急地揮著空油桶，後座還坐著兩名滿臉灰塵的旅伴。",
+                "noun": "斷軸求援家庭",
+                "intro": "{place}停著一輛底盤斷裂的舊休旅車，車主焦急地揮著扳手求援，後座還坐著兩名滿臉灰塵的旅伴。",
                 "options": lambda p: [
-                    opt("share", "分出 3 點汽油幫他們脫困", [{"op": "resource", "key": "fuel", "amount": -3}, {"op": "morality", "delta": 10}, {"op": "resource", "key": "scrap", "amount": 3}], "車主連聲道謝，拿出車上的備用零件回贈{party}。", [{"resource": "fuel", "minimum": 3}]),
-                    opt("extort", "趁機敲竹槓收重金才肯給油", [{"op": "resource", "key": "fuel", "amount": -2}, {"op": "resource", "key": "scrap", "amount": 5}, {"op": "morality", "delta": -10}], "對方咬牙掏出全部家當換來這點救命油。", [{"resource": "fuel", "minimum": 2}]),
-                    opt("leave", "油箱也不寬裕，直接開走", [], "{party}默默踩下油門駛過。"),
+                    opt("share", "分出 3 份廢料幫他們焊補脫困", [{"op": "resource", "key": "scrap", "amount": -3}, {"op": "morality", "delta": 10}, {"op": "resource", "key": "medicine", "amount": 2}], "車主連聲道謝，拿出車上的急救藥箱回贈{party}。", [{"resource": "scrap", "minimum": 3}]),
+                    opt("extort", "趁機敲竹槓收重金才肯借工具", [{"op": "resource", "key": "scrap", "amount": 4}, {"op": "morality", "delta": -10}], "對方為了借用工具搶修，只好咬牙掏出家當抵帳。"),
+                    opt("leave", "材料也不寬裕，直接開走", [], "{party}默默踩下油門駛過。"),
                 ],
             },
             {
@@ -1125,10 +1125,10 @@ CATEGORIES = [
                 "artRef": "road_014", "building": False, "npc": True, "polarity": "neutral",
                 "places": ["十字路", "廢驛站", "修車棚外", "水源地", "市集口", "橋邊", "營火旁", "舊貨場", "油站旁", "山坳口"],
                 "noun": "物資爭執",
-                "intro": "{place}有兩名旅人為了半桶乾淨汽油爭得面紅耳赤，眼看雙方就要拔刀見血！",
+                "intro": "{place}有兩名旅人為了一箱乾淨零件與急救品爭得面紅耳赤，眼看雙方就要拔刀見血！",
                 "options": lambda p: [
-                    opt("mediate", "出面調停並分出 1 點汽油平息爭端", [{"op": "resource", "key": "fuel", "amount": -1}, {"op": "morality", "delta": 10}, {"op": "npc_interaction", "service": "npc_trade"}], "雙方在{party}勸說下收起武器，其中一人主動上前致謝並願意交談。", [{"resource": "fuel", "minimum": 1}]),
-                    opt("steal", "趁兩人扭打時偷偷提走汽油", [{"op": "morality", "delta": -12}, {"op": "resource", "key": "fuel", "amount": 4}], "{party}神不知鬼不覺把那桶油拎上車揚長而去。"),
+                    opt("mediate", "出面調停並分出 1 份廢料平息爭端", [{"op": "resource", "key": "scrap", "amount": -1}, {"op": "morality", "delta": 10}, {"op": "npc_interaction", "service": "npc_trade"}], "雙方在{party}勸說下收起武器，其中一人主動上前致謝並願意交談。", [{"resource": "scrap", "minimum": 1}]),
+                    opt("steal", "趁兩人扭打時偷偷抱走物資箱", [{"op": "morality", "delta": -12}, {"op": "resource", "key": "scrap", "amount": 4}], "{party}神不知鬼不覺把那箱零件拎上車揚長而去。"),
                     opt("leave", "別插手別人家的紛爭", [], "{party}繞過爭執現場繼續趕路。"),
                 ],
             },
@@ -1190,7 +1190,7 @@ CATEGORIES = [
                 "intro": "{place}宵禁巡邏隊的探照燈在公路上來回掃射，擴音器不斷重複著「非特許車輛立即停靠接受盤問」！",
                 "options": lambda p: [
                     opt("wait", "熄燈靠邊裝作廢棄車輛（消耗 35 分鐘）", [{"op": "world_minutes", "amount": 35}], "{party}躲在陰影裡一動不動，直到巡邏車尾燈消失在彎道後。"),
-                    opt("bribe", "交出 2 點汽油換取臨時通行證", [{"op": "resource", "key": "fuel", "amount": -2}], "巡邏隊長滿意地收下油桶，隨手簽了張皺巴巴的通行條。", [{"resource": "fuel", "minimum": 2}]),
+                    opt("bribe", "交出 2 份廢料換取臨時通行證", [{"op": "resource", "key": "scrap", "amount": -2}], "巡邏隊長滿意地收下零件袋，隨手簽了張皺巴巴的通行條。", [{"resource": "scrap", "minimum": 2}]),
                     opt("escape", "直接踩油門甩掉巡邏車", [{"op": "morality", "delta": -8}, {"op": "attempt_escape", "mode": "vehicle"}], "{party}猛踩油門衝出探照燈範圍！"),
                 ],
             },
@@ -1201,7 +1201,7 @@ CATEGORIES = [
                 "intro": "{place}在這裡設立了正規過境站，雖然要收點過路費，但據說能保這一段路免受匪徒騷擾。",
                 "options": lambda p: [
                     opt("pay", "繳交 2 份廢料換取平安護送", [{"op": "resource", "key": "scrap", "amount": -2}, {"op": "morality", "delta": 4}, {"op": "heal", "target": "vehicle", "amount": 2}], "守衛替車胎打了氣並指引最安全的路況。", [{"resource": "scrap", "minimum": 2}]),
-                    opt("detour", "改走未維護的繞行便道（耗油 2）", [{"op": "travel_cost", "fuel": 2}], "{party}不想繳稅，選擇耗油繞開收費區。", [{"resource": "fuel", "minimum": 2}]),
+                    opt("detour", "改走未維護的顛簸繞行便道", [{"op": "travel_cost", "hull": 2}], "{party}不想繳稅，選擇走碎石便道繞開收費區。"),
                 ],
             },
             {
@@ -1249,7 +1249,7 @@ CATEGORIES = [
                 "artRef": "road_066", "building": False, "npc": False, "polarity": "bad",
                 "places": ["稅吏幫", "偽裝巡警", "冒牌民兵", "黑警殘黨", "勒索哨站", "假檢疫官", "偽造路政隊", "假安全官", "腐敗稽查員", "黑哨隊"],
                 "noun": "腐敗稽查勒索",
-                "intro": "幾名穿著拼湊制服的{place}攔下車頭，嘴上喊著維護秩序，眼神卻直勾勾盯著後車廂裡的汽油與裝備！",
+                "intro": "幾名穿著拼湊制服的{place}攔下車頭，嘴上喊著維護秩序，眼神卻直勾勾盯著後車廂裡的廢料與裝備！",
                 "options": lambda p: [
                     opt("expose", "拆穿這群冒牌貨並開打", [{"op": "morality", "delta": 8}, {"op": "combat", "mode": "character"}], "被戳破謊言的冒牌貨惱羞成怒，雙方立刻交火！"),
                     opt("pay", "塞 2 份廢料打發走這群蛀蟲", [{"op": "resource", "key": "scrap", "amount": -2}], "對方嘿嘿一笑收起廢料，隨手揮開路障。", [{"resource": "scrap", "minimum": 2}]),
@@ -1285,10 +1285,10 @@ CATEGORIES = [
                 "artRef": "road_035", "building": False, "npc": False, "polarity": "good",
                 "places": ["私人車庫", "展示間裡", "帆布罩下", "地下停車場", "豪宅車道", "倉庫深處", "農莊穀倉", "山洞隱蔽處", "試車場邊", "修車行後院"],
                 "noun": "塵封完好座駕",
-                "intro": "掀開{place}厚厚的防塵布，裡頭居然停著一輛保養得像新車一樣的座駕，連油箱裡都還留著半桶好油！",
+                "intro": "掀開{place}厚厚的防塵布，裡頭居然停著一輛保養得像新車一樣的座駕，連隨車裝甲板與備品箱都原封未動！",
                 "options": lambda p: [
                     opt("vehicle", "試著發動並查看這輛夢幻好車", [{"op": "oracle", "table": "vehicle"}], "引擎一轉即發，低沉的排氣聲聽得{party}眼睛發亮！"),
-                    opt("fuel", "留著原本的愛車，把好油抽光帶走", [{"op": "resource", "key": "fuel", "amount": 6}], "{party}抽走滿滿六點清澈汽油，心滿意足地上路。"),
+                    opt("fuel", "留著原本的愛車，拆走全新護板與零件補強", [{"op": "heal", "target": "vehicle", "amount": 8}, {"op": "resource", "key": "scrap", "amount": 3}], "{party}將全新護板裝上愛車並收好備料，心滿意足地上路。"),
                 ],
             },
             {
@@ -1322,11 +1322,11 @@ CATEGORIES = [
             },
             {
                 "artRef": "road_001", "building": False, "npc": False, "polarity": "good",
-                "places": ["隱蔽地下槽", "完好油罐車", "軍用油桶堆", "廢農場油槽", "機庫備油庫", "工程車儲油箱", "發電機油槽", "碼頭殘留桶", "貨運油車", "礦場燃料庫"],
-                "noun": "無主滿油桶",
-                "intro": "雜草後方藏著一排還沒被動過的{place}，搖起來沉甸甸的，裡頭全是清澈未變質的高辛烷值汽油！",
+                "places": ["隱蔽地下庫", "完好工程車", "軍規板金堆", "廢農場機庫", "機庫備料架", "工程車工具櫃", "裝甲備品箱", "碼頭殘留櫃", "貨運零件車", "礦場強化鋼箱"],
+                "noun": "無主裝甲板金箱",
+                "intro": "雜草後方藏著一排還沒被動過的{place}，撬開一看，裡頭全是防鏽封裝完好的軍規車體強化鋼板與零件！",
                 "options": lambda p: [
-                    opt("fill", "把油箱與備用桶一次加好加滿", [{"op": "resource", "key": "fuel", "amount": 7}], "{party}痛痛快快灌進七點汽油，油表指針瞬間回血！"),
+                    opt("fill", "當場替愛車全面加固並收走備料", [{"op": "heal", "target": "vehicle", "amount": 10}, {"op": "resource", "key": "scrap", "amount": 3}], "{party}痛痛快快替車體換上厚實新鋼板，車況瞬間大幅回升！"),
                 ],
             },
             {
@@ -1353,7 +1353,7 @@ CATEGORIES = [
                 "noun": "難得的順遂好路",
                 "intro": "接下來好幾公里都是意外平整的{place}，沒有劫匪、沒有坑洞、也沒有怪獸，只有微風吹過車窗與輕快的引擎聲。",
                 "options": lambda p: [
-                    opt("enjoy", "趁著好心情穩穩前進並小憩片刻", [{"op": "heal", "target": "party", "amount": 3}, {"op": "heal", "target": "vehicle", "amount": 2}, {"op": "resource", "key": "fuel", "amount": 2}], "難得的順風與好路況讓油耗省下不少，全隊也恢復了精神。"),
+                    opt("enjoy", "趁著好心情穩穩前進並檢修保養", [{"op": "heal", "target": "party", "amount": 3}, {"op": "heal", "target": "vehicle", "amount": 4}, {"op": "resource", "key": "scrap", "amount": 2}], "難得的順風與平整路況讓全隊恢復精神，也順手在路肩撿到堪用零件補強車況。"),
                 ],
             },
         ],

@@ -219,7 +219,7 @@ const LAYER2_SCENARIOS = {
     {
       title: '地底空間諧振迴廊',
       text: '信標殿地底第 2 層佈滿懸浮導電環，每走一步腳下都會泛起水波般的藍光，牆邊整齊插著一排尚未耗盡的外星電漿電容。',
-      specialist: { jobs: ['electrician', 'engineer', 'hacker'], label: '✦ 專長引流：安全卸下滿載電漿電容', reward: 'fuel_and_scrap', result: '精準切斷迴路負載，將異星電容完美轉化為大量車用能源與精密零件！' },
+      specialist: { jobs: ['electrician', 'engineer', 'hacker'], label: '✦ 專長引流：安全卸下滿載電漿電容', reward: 'fuel_and_scrap', result: '精準切斷迴路負載，將異星電容完美轉化為車體結構焊補能量與精密零件！' },
       options: [
         { id: 'pull_cap', label: '戴上手套拔出兩枚穩定電容', stat: 'defense', diff: 48, win: 'fuel_and_scrap', lose: 'scrap_only', text: '伴隨著清脆的洩壓聲，電容順利脫離插槽。' },
         { id: 'read_glyph', label: '拓印牆上的星門座標碑文', free: 'history_scrap', text: '碑文記載著東方盡頭那座主星門的古老編號。' },
@@ -255,7 +255,7 @@ const LAYER2_SCENARIOS = {
       specialist: { jobs: ['hacker', 'researcher', 'historian'], label: '✦ 專長破譯：解讀深空第一類接觸原始碼', reward: 'history_and_gear', result: '螢幕跳出被封存的真相檔案，同時自動彈出了機櫃底部的精密防護裝備！' },
       options: [
         { id: 'print_log', label: '列印觀測站最後一晚的紀錄紙帶', free: 'history_scrap', text: '紙帶記錄著外星船團降臨前三個月，天文學家們發現的異常引力波。' },
-        { id: 'spare_parts', label: '搜集機房備品櫃的電池與耗材', free: 'fuel_4', text: '{party}將備用電池組與高純度酒精燃料收進背包。' },
+        { id: 'spare_parts', label: '搜集機房備品櫃的精密零件與耗材', free: 'fuel_4', text: '{party}將備用電容模組與車用強化金屬件收進背包。' },
       ],
     },
   ],
@@ -321,10 +321,10 @@ const LAYER3_CORE_SCENARIOS = {
   },
   sunken_subway: {
     title: '最深處 · 封存專列與地下配電秘庫',
-    text: '穿過積水隧道盡頭的檢修門，竟然停著一節當年專門運送科研器材的裝甲專列！車廂密封完好，裡頭整齊碼放著高純度燃料桶與特製裝備箱。',
+    text: '穿過積水隧道盡頭的檢修門，竟然停著一節當年專門運送科研器材的裝甲專列！車廂密封完好，裡頭整齊碼放著高強度裝甲板材與特製裝備箱。',
     specialist: { jobs: ['mechanic', 'locksmith', 'scavenger', 'courier'], label: '✦ 專長開廂：開啟裝甲專列密封貨艙', reward: 'gear_fuel_consumable_xp' },
     options: [
-      { id: 'claim_cargo', label: '搬開鉛封清點專列裡的裝備與燃料', reward: 'gear_fuel_consumable_xp' },
+      { id: 'claim_cargo', label: '搬開鉛封清點專列裡的裝備與板材', reward: 'gear_fuel_consumable_xp' },
       { id: 'read_manifest', label: '翻閱押車日誌揭開當年東遷專列的秘密', reward: 'lore_xp_jackpot' },
     ],
   },
@@ -418,9 +418,9 @@ function applyLayer2Reward(game, code, ITEMS) {
     return `獲得 2 份急救藥品與【${cName}】！`;
   }
   if (code === 'fuel_and_scrap') {
-    game.add('fuel', 5);
-    game.add('scrap', 3);
-    return '轉換出 5 點汽油與 3 份精密廢料！';
+    s.vehicle.hp = Math.min(s.vehicle.maxHp, s.vehicle.hp + 6);
+    game.add('scrap', 5);
+    return '修復 6 點車況並轉換出 5 份精密廢料！';
   }
   if (code === 'equip_and_consumable' || code === 'consumable_and_gear') {
     const eq = game.oracle('equipment').value;
@@ -436,13 +436,14 @@ function applyLayer2Reward(game, code, ITEMS) {
     return `破譯珍貴歷史檔案，並取得【${ITEMS[eq]?.name || '裝備'}】！`;
   }
   if (code === 'supplies_scrap') {
-    game.add('scrap', 3);
-    game.add('fuel', 2);
-    return '清出 3 份廢料與 2 點汽油。';
+    game.add('scrap', 4);
+    const cName = grantConsumable(s, 'energy_gel', 1);
+    return `清出 4 份廢料與【${cName}】。`;
   }
   if (code === 'fuel_4') {
-    game.add('fuel', 4);
-    return '順利取得 4 點燃料。';
+    game.add('scrap', 4);
+    s.vehicle.hp = Math.min(s.vehicle.maxHp, s.vehicle.hp + 4);
+    return '順利取得 4 份備用零件廢料，並補強 4 點車況。';
   }
   if (code === 'history_scrap') {
     game.add('scrap', 2);
@@ -504,9 +505,9 @@ function applyCoreReward(game, code, ITEMS) {
         parts.push(`取得高階裝備【${ITEMS[eq].name}】`);
       }
     }
-    game.add('scrap', 4);
-    game.add('fuel', 3);
-    parts.push('廢料 +4、汽油 +3');
+    game.add('scrap', 5);
+    s.vehicle.hp = Math.min(s.vehicle.maxHp, s.vehicle.hp + 6);
+    parts.push('廢料 +5、車況修復 +6');
   } else if (code === 'gear_and_full_esp') {
     const eq = game.oracle('equipment').value;
     if (ITEMS[eq]) {
@@ -527,10 +528,10 @@ function applyCoreReward(game, code, ITEMS) {
   } else if (code === 'gear_fuel_consumable_xp') {
     const eq = game.oracle('equipment').value;
     if (ITEMS[eq]) s.inventory.push(eq);
-    game.add('fuel', 4);
-    game.add('scrap', 3);
+    game.add('scrap', 5);
+    s.vehicle.hp = Math.min(s.vehicle.maxHp, s.vehicle.hp + 6);
     const cName = grantConsumable(s, 'stew_can', 1);
-    parts.push(`獲得【${ITEMS[eq]?.name || '精良裝備'}】、${cName}、汽油 +4、廢料 +3`);
+    parts.push(`獲得【${ITEMS[eq]?.name || '精良裝備'}】、${cName}、車況修復 +6、廢料 +5`);
   } else {
     // lore_xp_jackpot
     const lore = CORE_LORE_ENTRIES[Math.abs((game.roll(CORE_LORE_ENTRIES.length) || 1) - 1) % CORE_LORE_ENTRIES.length];

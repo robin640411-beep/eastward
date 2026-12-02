@@ -373,17 +373,16 @@ test('front-seat window ordering, vehicle ramming/weapon/loss combat, and explic
  g.enemyAction(g.s.battle.enemies[0]);
  assert(g.s.battle.enemies[0].hp<enemyHpBefore,'Enemy unarmed ram should self-damage enemy vehicle');
 
- // Equipped gun fires weapon (ranged) without self-ram damage, and enemy hit can strip weapon/armor/fuel
+ // Equipped gun fires weapon (ranged) without self-ram damage, and enemy hit can strip weapon/armor or deal structural hull shock
  g.s.vehicle.mods.push('gun','armor');
- g.s.resources.fuel=20;
  const hpBeforeGun=g.s.vehicle.hp;
  g.partyAction(g.driver(),{type:'attack',target:'e0'});
  assert.equal(g.s.vehicle.hp,hpBeforeGun,'Armed fire should not self-ram');
  assert.equal(g.visualSteps.at(-1).ranged,true);
  g.roll=()=>1; // Trigger subsystem loss
- const modsBefore=g.s.vehicle.mods.length,fuelBefore=g.availableFuel();
+ const modsBefore=g.s.vehicle.mods.length,hpBeforeLoss=g.s.vehicle.hp;
  g.enemyAction(g.s.battle.enemies[0]);
- assert(g.s.vehicle.mods.length<modsBefore||g.availableFuel()<fuelBefore,'Enemy hit should be able to destroy weapon, armor, or leak fuel');
+ assert(g.s.vehicle.mods.length<modsBefore||g.s.vehicle.hp<hpBeforeLoss-1,'Enemy hit should be able to destroy weapon, armor, or deal structural hull damage');
 
  // 3. Character battle escape & attempt_escape never silently end without explicit who-fled log
  const gEsc=fresh(808);
@@ -489,14 +488,14 @@ test('morality system: rob, steal, charity, merchant full loot, GTA wanted radio
  const merch=g.person('alien','merchant');
  merch.attitude='友善';
  g.s.current={instance:3,event:{id:'R3',title:'荒野商攤',text:'商人擺著攤。',options:[]},npc:merch,dialogue:true,service:'general_shop'};
- const scrapBefore=g.s.resources.scrap,fuelBefore=g.availableFuel(),medBefore=g.s.resources.medicine,invBefore=g.s.inventory.length;
+ const scrapBefore=g.s.resources.scrap,medBefore=g.s.resources.medicine,invBefore=g.s.inventory.length;
  g.attackCurrentNpc();
  assert.equal(g.s.mode,'combat');
  assert(g.s.battle.merchantLoot);
  assert(g.s.morality<30);
  g.s.battle.enemies.forEach(e=>e.hp=0);
  g.finishCombat(true);
- assert(g.s.resources.scrap>scrapBefore&&g.availableFuel()>fuelBefore&&g.s.resources.medicine>medBefore&&g.s.inventory.length>invBefore,'Defeating merchant should loot all merchant goods');
+ assert(g.s.resources.scrap>scrapBefore&&g.s.resources.medicine>medBefore&&g.s.inventory.length>invBefore,'Defeating merchant should loot all merchant goods');
 
  // 4. Low morality (<= -30): GTA wanted radio news, friendly NPC shuns player, and police interception triggers
  g.changeMorality(-50);

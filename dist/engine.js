@@ -124,7 +124,7 @@ export class Game{
  pick(arr){return arr[this.roll(arr.length)-1]}
  oracle(id){const t=this.d.oracles.tables.find(t=>t.id===id);if(!t)throw Error('Missing oracle '+id);const n=this.roll(Number(t.die?.slice(1))||100);const r=t.rows.find(r=>n>=r.min&&n<=r.max);return {...clone(r),roll:n}}
  person(race=null,job=null){const p={id:'p'+(++this.s.serial),name:this.oracle('npc_name').value,nickname:this.oracle('npc_nickname').value,race:race||this.oracle('npc_race').value,profession:job||this.oracle('npc_profession').value,attitude:this.oracle('npc_attitude').value,flaw:this.oracle('npc_flaw').value,level:1,xp:0,asleep:false,gear:{武器:'club',防具:'coat',配件:null}};const rb=RACE_BONUSES[p.race]||{},jb=JOB_BONUSES[p.profession]||{};p.maxHp=24+(rb.maxHp||0)+(jb.maxHp||0)+(p.flaw==='frail'?-2:0);p.maxSt=24+(rb.maxSt||0)+(jb.maxSt||0)+(p.flaw==='low_endurance'?-2:0);p.maxEsp=10+(rb.maxEsp||0)+(jb.maxEsp||0);p.hp=p.maxHp;p.st=p.maxSt;p.esp=p.maxEsp;return p;}
- start({seed=Date.now(),race='human',profession='driver',totalKm=1000}={}){this.s={version:1,rng:Number(seed)>>>0||1,seed:Number(seed),totalKm:normalizeDistanceKm(totalKm),serial:0,progress:1,minutes:480,stop:0,mode:'ready',party:[],driver:null,resources:{fuel:24,scrap:8,medicine:3},inventory:['pistol','tools'],consumables:starterConsumables(),vehicle:{model:'compact',hp:24,maxHp:24,mods:[]},departed:[],pending:[],frames:[],current:null,battle:null,logs:[],history:[],seen:[],dice:null,travel:null,notice:'故事從這裡翻開第一頁。車頭朝東，至於能不能活著看見綠洲，連寫這本書的我也不敢打包票。',end:null};const p=this.person(race,profession);p.attitude='友善';this.s.party=[p];this.s.driver=p.id;const hist=this.oracle('invasion_history').value;this.s.world={...hist,year:2070+this.roll(30),faction:this.pick(['先遣聯軍','軌道議會','遠征監督局','星門軍團']),archive:this.pick(['灰塔紀錄','最後的民防日誌','失落電台檔案','撤離列車手記'])};normalizeJourney(this.s);normalizeRoute(this.s);normalizeProgression(this.s);this.log('開始旅程',`${display(p)}踏上了往東的路。`);return this.s;}
+ start({seed=Date.now(),race='human',profession='driver',totalKm=1000}={}){this.s={version:1,rng:Number(seed)>>>0||1,seed:Number(seed),totalKm:normalizeDistanceKm(totalKm),serial:0,progress:1,minutes:480,stop:0,mode:'ready',party:[],driver:null,resources:{scrap:8,medicine:3},inventory:['pistol','tools'],consumables:starterConsumables(),vehicle:{model:'compact',hp:24,maxHp:24,mods:[]},departed:[],pending:[],frames:[],current:null,battle:null,logs:[],history:[],seen:[],dice:null,travel:null,notice:'故事從這裡翻開第一頁。車頭朝東，至於能不能活著看見綠洲，連寫這本書的我也不敢打包票。',end:null};const p=this.person(race,profession);p.attitude='友善';this.s.party=[p];this.s.driver=p.id;const hist=this.oracle('invasion_history').value;this.s.world={...hist,year:2070+this.roll(30),faction:this.pick(['先遣聯軍','軌道議會','遠征監督局','星門軍團']),archive:this.pick(['灰塔紀錄','最後的民防日誌','失落電台檔案','撤離列車手記'])};normalizeJourney(this.s);normalizeRoute(this.s);normalizeProgression(this.s);this.log('開始旅程',`${display(p)}踏上了往東的路。`);return this.s;}
  alive(){return this.s.party.filter(p=>p.hp>0)}
  actor(){return this.alive().find(p=>!p.asleep)||this.alive()[0]}
  driver(){return this.alive().find(p=>p.id===this.s.driver)||this.alive()[0]}
@@ -134,12 +134,25 @@ export class Game{
  stat(p,k){let n={attack:5,defense:2,speed:5,psyche:5}[k]+p.level-1+(RACE_BONUSES[p.race]?.[k]||0)+(JOB_BONUSES[p.profession]?.[k]||0)+(p.race==='human'?Math.floor((p.level-1)/3):0);for(const id of Object.values(p.gear))n+=ITEMS[id]?.[k]||0;if(k==='speed'&&p.flaw==='slow_reflex')n--;return Math.max(1,n)}
  log(title,text){this.s.logs.unshift({title,text,minutes:this.s.minutes,progress:this.s.progress});this.s.logs=this.s.logs.slice(0,100)}
  tell(text){this.s.notice=text;this.log('旅途紀錄',text)}
- afford(req){return req.every(r=>r.free_seats?this.s.party.length+r.free_seats<=this.partyLimit():(r.resource==='fuel'?this.availableFuel():this.s.resources[r.resource])>=r.minimum)}
- add(key,n){this.s.resources[key]=Math.max(0,(this.s.resources[key]||0)+n)}
- travelCost(n,p=this.driver()){if(!n)return {fuel:0,st:0};let st=n*(phase(this.s.minutes)==='night'?2:1)+(p.flaw==='night_strain'&&phase(this.s.minutes)==='night'?1:0)+(p.flaw==='poor_driver'?1:0)-(p.profession==='driver'?1:0);return {fuel:n+(p.flaw==='wasteful_driver'?1:0),st:Math.max(1,st)}}
- canDrive(){const p=this.driver();return this.s.mode==='ready'&&p&&p.st>0&&this.s.resources.fuel>0&&this.s.vehicle.hp>0&&this.s.party.length<=this.partyLimit()}
- depart(){if(!this.canDrive())return false;const die=this.roll(10);let n=Math.min(die,totalProgressFor(this.s)-this.s.progress);const p=this.driver();while(n>0){const c=this.travelCost(n,p);if(c.fuel<=this.s.resources.fuel&&c.st<=p.st)break;n--;}
- if(!n){this.tell('現有燃料或駕駛體力不足以再前進一步。');return false;}const cost=this.travelCost(n,p);const nextProg=this.s.progress+n;let upcomingEvent=null,upcomingBoss=null;
+ afford(req){return req.every(r=>r.free_seats?this.s.party.length+r.free_seats<=this.partyLimit():r.resource==='fuel'?this.s.vehicle.hp>r.minimum:(this.s.resources[r.resource]||0)>=r.minimum)}
+ add(key,n){
+  if(key==='fuel'){
+   if(n>0){
+    const need=Math.max(0,this.s.vehicle.maxHp-this.s.vehicle.hp),healed=Math.min(need,n);
+    this.s.vehicle.hp+=healed;
+    const leftover=n-healed;
+    if(leftover>0)this.s.resources.scrap=Math.max(0,(this.s.resources.scrap||0)+Math.max(1,Math.ceil(leftover/2)));
+   }else if(n<0){
+    this.s.vehicle.hp=Math.max(0,this.s.vehicle.hp+n);
+   }
+   return;
+  }
+  this.s.resources[key]=Math.max(0,(this.s.resources[key]||0)+n);
+ }
+ travelCost(n,p=this.driver()){if(!n)return {st:0};let st=n*(phase(this.s.minutes)==='night'?2:1)+(p.flaw==='night_strain'&&phase(this.s.minutes)==='night'?1:0)+(p.flaw==='poor_driver'?1:0)+(p.flaw==='wasteful_driver'?1:0)-(p.profession==='driver'?1:0);return {st:Math.max(1,st)}}
+ canDrive(){const p=this.driver();return this.s.mode==='ready'&&p&&p.st>0&&this.s.vehicle.hp>0&&this.s.party.length<=this.partyLimit()}
+ depart(){if(!this.canDrive())return false;const die=this.roll(10);let n=Math.min(die,totalProgressFor(this.s)-this.s.progress);const p=this.driver();while(n>0){const c=this.travelCost(n,p);if(c.st<=p.st)break;n--;}
+ if(!n){this.tell('駕駛體力不足以再前進一步。');return false;}const cost=this.travelCost(n,p);const nextProg=this.s.progress+n;let upcomingEvent=null,upcomingBoss=null;
  if(nextProg>=totalProgressFor(this.s)){
   const finId=this.s.bossPlan?.finaleBossId||this.s.finalBoss?.id;
   upcomingBoss={tier:this.s.bossPlan?.finaleTier||'final',name:COMBAT_BOSS_NAMES[finId]||'終點守門者',bossId:finId};
@@ -154,7 +167,7 @@ export class Game{
  }
  this.s.travel={die,n,cost,driver:p.id,upcomingEvent,upcomingBoss};this.s.mode='driving';this.s.dice={kind:'D10',value:die};this.s.notice=this.ambient();return true;}
  previewArrival(){if(this.s.mode!=='driving')return null;const copy=clone(this.s);delete copy.travel.preview;const future=new Game(this.d,copy);future.arrive();return {current:clone(future.s.current),battle:clone(future.s.battle),ending:clone(future.s.end),progress:future.s.progress,minutes:future.s.minutes};}
- arrive(){if(this.s.mode!=='driving')return;const t=this.s.travel,p=this.s.party.find(p=>p.id===t.driver),elapsedMin=minutesForProgress(t.n);this.add('fuel',-t.cost.fuel);p.st=Math.max(0,p.st-t.cost.st);this.s.party.forEach(q=>{if(q.id!==p.id&&q.hp>0)applyTimedRecovery(q,elapsedMin,RECOVERY_RATES.passenger,{clamp});});this.s.progress+=t.n;this.s.minutes+=elapsedMin;this.s.pendingEventRoll=t.upcomingEvent||null;this.s.travel=null;this.log('向東行駛',`又走過 ${t.n*10} 公里（耗時 ${elapsedMin} 分鐘）。汽油 −${t.cost.fuel}，駕駛體力 −${t.cost.st}。`);if(this.s.progress>=totalProgressFor(this.s)){this.s.pendingEventRoll=null;this.beginFinale();return;}this.s.stop++;this.s.usedStory=[];this.s.frames=[{kind:'road',count:0,scene:null}];this.nextEvent();}
+ arrive(){if(this.s.mode!=='driving')return;const t=this.s.travel,p=this.s.party.find(p=>p.id===t.driver),elapsedMin=minutesForProgress(t.n);p.st=Math.max(0,p.st-t.cost.st);this.s.party.forEach(q=>{if(q.id!==p.id&&q.hp>0)applyTimedRecovery(q,elapsedMin,RECOVERY_RATES.passenger,{clamp});});this.s.progress+=t.n;this.s.minutes+=elapsedMin;this.s.pendingEventRoll=t.upcomingEvent||null;this.s.travel=null;this.log('向東行駛',`又走過 ${t.n*10} 公里（耗時 ${elapsedMin} 分鐘）。駕駛體力 −${t.cost.st}。`);if(this.s.progress>=totalProgressFor(this.s)){this.s.pendingEventRoll=null;this.beginFinale();return;}this.s.stop++;this.s.usedStory=[];this.s.frames=[{kind:'road',count:0,scene:null}];this.nextEvent();}
  end(win,text){this.s.mode='ending';this.s.end={win,text};this.s.battle=null;this.log(win?'抵達綠洲':'旅程結束',text)}
  nextEvent(){const frame=this.s.frames.at(-1);if(!frame){this.s.mode='ready';this.s.current=null;this.s.searched=false;this.s.notice='整理好隊伍，準備繼續向東。';return;}frame.count++;let e=null,diceInfo=null;
  if(frame.kind==='road'&&this.d.d12Events?.categories?.length===12){
@@ -234,11 +247,19 @@ export class Game{
   if(f.op==='resource'){
    const key=f.key||f.resource;
    let n=f.amount;
+   if(key==='fuel'){
+    const beforeHp=this.s.vehicle.hp,beforeScrap=this.s.resources.scrap||0;
+    this.add('fuel',n);
+    const hpGain=this.s.vehicle.hp-beforeHp,scrapGain=(this.s.resources.scrap||0)-beforeScrap;
+    if(hpGain>0&&scrapGain>0)return `補強車體 +${hpGain}，並回收廢料 ×${scrapGain}。`;
+    if(hpGain>0)return `順手補強車況 +${hpGain}（${this.s.vehicle.hp}/${this.s.vehicle.maxHp}）。`;
+    return scrapGain>0?`獲得廢料 ×${scrapGain}。`:'沒有找到可用的修車零件。';
+   }
    if(key==='scrap'&&this.s.current?.searching){
     const p=this.actor();n=Math.max(0,n+(p?.profession==='scavenger'?1:0)-(p?.flaw==='distracted'?1:0));
    }
    this.add(key,n);
-   const name={fuel:'汽油',scrap:'廢料',medicine:'藥品'}[key]||'物資';
+   const name={scrap:'廢料',medicine:'藥品'}[key]||'物資';
    return n?'獲得'+name+' ×'+n+'。':'沒有找到可用的'+name+'。';
   }
   if(f.op==='heal'){
@@ -275,15 +296,15 @@ export class Game{
   }
   if(f.table==='vehicle'){
    const v=row.value,model=this.d.assets.vehicles[v.id]?v.id:'sedan';
-   this.s.offerVehicle={model,hp:v.max_health,maxHp:v.max_health,mods:[],fuel:v.fuel};
-   return '發現可以行駛的'+v.name+'，車內還有 '+v.fuel+' 點汽油。';
+   this.s.offerVehicle={model,hp:v.max_health,maxHp:v.max_health,mods:[]};
+   return `發現可以行駛的${v.name}（車況 ${v.max_health}/${v.max_health}）。`;
   }
   throw Error('Unknown reward table '+f.table);
  }
  effect(f){const p=this.actor();if(!p){this.end(false,'車內再也沒有人能繼續旅程。');return;}
  switch(f.op){
- case 'resource':{const n=f.amount;if(n>0){this.tell(this.rewardResult(f));break;}this.add(f.key,n);this.tell(`${{fuel:'汽油',scrap:'廢料',medicine:'藥品'}[f.key]} ${n>=0?'+':''}${n}`);break;}
- case 'resource_loss':this.add(f.key,-f.amount);this.tell(`損失 ${f.amount} 點${f.key==='fuel'?'汽油':'物資'}。`);break;
+ case 'resource':{const n=f.amount;if(n>0){this.tell(this.rewardResult(f));break;}this.add(f.key,n);this.tell(f.key==='fuel'?`車體磨損 ${n}`:`${{scrap:'廢料',medicine:'藥品'}[f.key]} ${n>=0?'+':''}${n}`);break;}
+ case 'resource_loss':if(f.key==='fuel'){this.s.vehicle.hp=Math.max(0,this.s.vehicle.hp-f.amount);this.tell(`車體受損 ${f.amount} 點。`);}else{this.add(f.key,-f.amount);this.tell(`損失 ${f.amount} 點物資。`);}break;
  case 'world_minutes':this.s.minutes+=f.amount;break;
  case 'open_service':this.openService(f.service);break;
  case 'npc_interaction':this.interact(f.service);break;
@@ -295,7 +316,7 @@ export class Game{
  case 'damage':{const targets=['party','exploring_party'].includes(f.target)?this.alive():f.target==='vehicle'?[]:[p];if(f.target==='vehicle'){this.s.vehicle.hp=Math.max(0,this.s.vehicle.hp-f.amount);this.tell(`車輛損傷 ${f.amount}。`)}else targets.forEach(q=>this.hurt(q,f.amount,f.tags||[]));break;}
  case 'heal':if(f.target==='vehicle'){this.s.vehicle.hp=clamp(this.s.vehicle.hp+f.amount,0,this.s.vehicle.maxHp);this.tell('車輛得到修復。')}else{p.hp=clamp(p.hp+f.amount,0,p.maxHp);this.tell(display(p)+'恢復了生命。')}break;
  case 'stamina_cost':p.st=Math.max(0,p.st-f.amount);break;
- case 'travel_cost':this.add('fuel',-f.fuel);this.tell('為了繞行消耗了額外汽油。');break;
+ case 'travel_cost':{const wear=f.hull??f.fuel??2;this.s.vehicle.hp=Math.max(0,this.s.vehicle.hp-wear);this.tell(`強行繞走顛簸荒路，車況磨損 ${wear} 點。`);break;}
  case 'schedule_followup':this.schedule(this.s.current.npc,false);break;
  case 'morality':if(typeof this.changeMorality==='function')this.changeMorality(f.delta||0,'事件抉擇');else this.s.morality=clamp((this.s.morality||0)+(f.delta||0),-100,100);break;
  case 'event_check':{
@@ -335,20 +356,20 @@ ${npcDemeanor(c.npc,{seed:this.s.seed})}`;}
  equip(id,item){if(this.s.battle)return false;const p=this.s.party.find(q=>q.id===id),ix=this.s.inventory.indexOf(item),it=ITEMS[item];if(!p||!it||ix<0)return false;this.s.inventory.splice(ix,1);if(p.gear[it.slot])this.s.inventory.push(p.gear[it.slot]);p.gear[it.slot]=item;return true;}
  price(base){const p=this.actor();const disc=p?.profession==='merchant'?.1:p?.profession==='diplomat'?.05:0;return Math.max(1,Math.ceil(base*(1+(p?.flaw==='bad_bargain'?.1:0)-disc)))}
  buy(kind,id){const c=this.s.current;if(!c?.service||!c.dialogue||this.s.mode!=='event')return false;const shop=c.service;let price=0;
- if(kind==='fuel'&&['fuel_shop','general_shop'].includes(shop))price=this.price(3);
+ if((kind==='patch'||kind==='fuel')&&['fuel_shop','general_shop'].includes(shop)&&this.s.vehicle.hp<this.s.vehicle.maxHp)price=this.price(3);
  if(kind==='medicine'&&['pharmacy','general_shop','clinic'].includes(shop))price=this.price(2);
  if(kind==='item'&&['equipment_shop','general_shop'].includes(shop)&&ITEMS[id])price=this.price(ITEMS[id].price);
- if(kind==='consumable'&&['general_shop','pharmacy','clinic','npc_trade'].includes(shop)&&CONSUMABLES[id])price=this.price(CONSUMABLES[id].price);
+ if(kind==='consumable'&&['general_shop','pharmacy','clinic','npc_trade','fuel_shop'].includes(shop)&&CONSUMABLES[id])price=this.price(CONSUMABLES[id].price);
  if(kind==='repair'&&shop==='garage')price=2;
  if(kind==='mod'&&shop==='garage'&&MODS[id]){if(id==='seat'&&this.seats()>=MAX_PARTY)return false;if(this.s.vehicle.mods.length>=this.d.assets.vehicles[this.s.vehicle.model].modSlots)return false;price=MODS[id].price;}
  if(kind==='heal'&&shop==='clinic')price=2;
  if(kind==='hotel'&&shop==='hotel')price=3;
  if(kind==='vehicle'&&shop==='vehicle_shop'&&this.d.assets.vehicles[id])price=this.price(10+this.d.assets.vehicles[id].seats*2);
  if(!price||this.s.resources.scrap<price)return false;this.add('scrap',-price);
- if(kind==='fuel')this.add('fuel',10);if(kind==='medicine')this.add('medicine',1);if(kind==='item')this.s.inventory.push(id);if(kind==='consumable')this.addConsumable(id,1);if(kind==='repair'){this.s.vehicle.hp=clamp(this.s.vehicle.hp+10+(this.actor()?.profession==='mechanic'?3:0),0,this.s.vehicle.maxHp);this.s.vehicle.weaponDamaged=false;this.s.vehicle.armorDamaged=0;}if(kind==='mod')this.s.vehicle.mods.push(id);if(kind==='heal')this.alive().forEach(p=>p.hp=clamp(p.hp+8,0,p.maxHp));if(kind==='hotel')this.sleep(null,true);if(kind==='vehicle'){const v=this.d.assets.vehicles[id];this.s.offerVehicle={model:id,hp:v.maxHealth,maxHp:v.maxHealth,mods:[],fuel:8};}this.tell('交易完成。');return true;}
- replaceVehicle(){const offer=this.s.offerVehicle;if(!offer)return false;const seats=Math.min(MAX_PARTY,this.d.assets.vehicles[offer.model].seats);if(this.s.party.length>seats){this.tell(`新車只有 ${seats} 席，請先遣散多出的同伴。`);return false;}this.s.vehicle={model:offer.model,hp:offer.hp,maxHp:offer.maxHp,mods:[]};this.add('fuel',offer.fuel);this.s.offerVehicle=null;this.tell('換上新車。舊車的固定改裝留在原車上。');return true;}
- searchStranded(forced=false){if(this.s.mode!=='ready'||this.s.searched&&!forced)return false;if(!forced&&this.s.resources.fuel>0&&this.s.vehicle.hp>0)return false;this.s.searched=true;this.s.minutes+=60;const r=this.oracle('salvage');this.s.dice={kind:'求生 D100',value:r.roll};this.s.mode='event';this.s.current={event:{id:'stranded_search',title:'尋找出路',text:r.text,options:[]},resolved:false,npc:null};r.effects?.forEach(f=>this.effect(f));this.tell(r.text);this.s.strandedSearch=true;return true;}
- resolveSearch(){if(!this.s.strandedSearch)return;this.s.strandedSearch=false;if(this.s.resourceBlock){const original=this.s.resourceBlock;this.s.resourceBlock=null;this.s.current=original;if(original.event.options.some(o=>this.canChoose(o))){this.s.mode='event';this.tell(`剛搜刮來的物資剛好夠${partyLabel(this.s)}回頭處理眼前的路障。`);}else this.end(false,fillStory(this.oracle('stranded_ending').value,this.s,display));return;}this.s.current=null;if(this.s.resources.fuel<=0||this.s.vehicle.hp<=0)this.end(false,fillStory(this.oracle('stranded_ending').value,this.s,display));else this.s.mode='ready';}
+ if(kind==='patch'||kind==='fuel'){this.s.vehicle.hp=clamp(this.s.vehicle.hp+8,0,this.s.vehicle.maxHp);this.s.vehicle.weaponDamaged=false;}if(kind==='medicine')this.add('medicine',1);if(kind==='item')this.s.inventory.push(id);if(kind==='consumable')this.addConsumable(id,1);if(kind==='repair'){this.s.vehicle.hp=clamp(this.s.vehicle.hp+10+(this.actor()?.profession==='mechanic'?3:0),0,this.s.vehicle.maxHp);this.s.vehicle.weaponDamaged=false;this.s.vehicle.armorDamaged=0;}if(kind==='mod')this.s.vehicle.mods.push(id);if(kind==='heal')this.alive().forEach(p=>p.hp=clamp(p.hp+8,0,p.maxHp));if(kind==='hotel')this.sleep(null,true);if(kind==='vehicle'){const v=this.d.assets.vehicles[id];this.s.offerVehicle={model:id,hp:v.maxHealth,maxHp:v.maxHealth,mods:[]};}this.tell('交易完成。');return true;}
+ replaceVehicle(){const offer=this.s.offerVehicle;if(!offer)return false;const seats=Math.min(MAX_PARTY,this.d.assets.vehicles[offer.model].seats);if(this.s.party.length>seats){this.tell(`新車只有 ${seats} 席，請先遣散多出的同伴。`);return false;}this.s.vehicle={model:offer.model,hp:offer.hp,maxHp:offer.maxHp,mods:[]};this.s.offerVehicle=null;this.tell('換上新車。舊車的固定改裝留在原車上。');return true;}
+ searchStranded(forced=false){if(this.s.mode!=='ready'||this.s.searched&&!forced)return false;if(!forced&&this.s.vehicle.hp>0)return false;this.s.searched=true;this.s.minutes+=60;const r=this.oracle('salvage');this.s.dice={kind:'求生 D100',value:r.roll};this.s.mode='event';this.s.current={event:{id:'stranded_search',title:'尋找出路',text:r.text,options:[]},resolved:false,npc:null};r.effects?.forEach(f=>this.effect(f));this.tell(r.text);this.s.strandedSearch=true;return true;}
+ resolveSearch(){if(!this.s.strandedSearch)return;this.s.strandedSearch=false;if(this.s.resourceBlock){const original=this.s.resourceBlock;this.s.resourceBlock=null;this.s.current=original;if(original.event.options.some(o=>this.canChoose(o))){this.s.mode='event';this.tell(`剛搜刮來的板金與物資剛好夠${partyLabel(this.s)}回頭處理眼前的路障。`);}else this.end(false,fillStory(this.oracle('stranded_ending').value,this.s,display));return;}this.s.current=null;if(this.s.vehicle.hp<=0)this.end(false,fillStory(this.oracle('stranded_ending').value,this.s,display));else this.s.mode='ready';}
  sleep(watchId=null,safe=false,hours=DEFAULT_SLEEP_HOURS){if(!['ready','event'].includes(this.s.mode)||this.s.battle)return false;const guard=this.s.party.find(p=>p.id===watchId&&p.st>0&&p.hp>0);const can=this.alive();if(!can.length)return false;const dur=Math.max(1,Number(hours)||DEFAULT_SLEEP_HOURS),mins=Math.round(dur*60),before=this.s.mode,sleepRate=(safe||guard)?RECOVERY_RATES.sleepSafe:RECOVERY_RATES.sleepWild;this.s.minutes+=mins;if(this.s.journeyFlow)this.s.journeyFlow.midnightDeclinedDay=dayIndex(this.s.minutes);can.forEach(p=>{p.asleep=p!==guard;if(p!==guard)applyTimedRecovery(p,mins,sleepRate,{clamp,sleep:true});else applyTimedRecovery(p,mins,RECOVERY_RATES.guard,{clamp});});
  const pct=sleepPreviewPercentages(dur,!!(safe||guard));
  this.log('睡眠',guard?`${display(guard)}守夜，其他人休息 ${dur} 小時（約回復 ${pct.hpPct}% 生命、${pct.stPct}% 體力）。`:`全員睡了 ${dur} 小時，沒有人守夜（淺眠約回復 ${pct.hpPct}% 生命、${pct.stPct}% 體力）。`);

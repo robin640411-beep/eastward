@@ -84,10 +84,10 @@
     {
       "id": "building_004",
       "title": "備用燃料桶",
-      "text": "陰涼的地下備品間角落裡，立著一只塗有防爆黃漆的密封儲油鐵桶，封口墊圈尚未老化，輕輕晃動便傳來令人振奮的飽滿燃油晃動聲。",
+      "text": "陰涼的地下備品間角落裡，立著一只塗有防爆黃漆的密封鐵桶，掀開桶蓋才發現裡面被前人改裝成防潮零件桶，塞滿了高強度修車鋼板與螺絲！",
       "kind": "building",
       "d100": 4,
-      "category": "fuel",
+      "category": "scrap",
       "bindings": {},
       "options": [
         {
@@ -97,7 +97,12 @@
           "effects": [
             {
               "op": "resource",
-              "key": "fuel",
+              "key": "scrap",
+              "amount": 3
+            },
+            {
+              "op": "heal",
+              "target": "vehicle",
               "amount": 5
             }
           ],

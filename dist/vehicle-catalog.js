@@ -16,4 +16,4 @@ export const STARTER_VEHICLES=[
  {id:'patrol',name:'退役巡邏車',model:'armored',seats:2,fuel:16,capacity:24,hp:40,armor:3,weapon:'gun',limit:2,color:'#727a6e'},
  {id:'sporevan',name:'孢殼旅行車',model:'rover',seats:2,fuel:24,capacity:32,hp:32,armor:1,weapon:'spore',limit:4,color:'#9a887e'}
 ].map((v,i)=>({...v,roll:i+1}));
-export const VEHICLE_MODS={seat:{name:'額外座位',price:4,detail:'座位 +1（隊伍最多 4 人）'},armor:{name:'外掛裝甲',price:5,detail:'裝甲 +2，降低車戰傷害'},tank:{name:'擴充油箱',price:4,detail:'容量 +12，附 12 汽油'},gun:{name:'武器強化',price:7,detail:'車載武器傷害 +4'}};
+export const VEHICLE_MODS={seat:{name:'額外座位',price:4,detail:'座位 +1（隊伍最多 4 人）'},armor:{name:'外掛裝甲',price:5,detail:'裝甲 +2，降低車戰傷害'},tank:{name:'車體加固',price:4,detail:'車況上限 +12，並立即修復 12 點車況'},gun:{name:'武器強化',price:7,detail:'車載武器傷害 +4'}};

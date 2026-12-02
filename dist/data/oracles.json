@@ -693,26 +693,31 @@
         {
           "min": 1,
           "max": 45,
-          "text": "油箱空了，車輛也無法使用。",
+          "text": "車體大樑徹底斷裂，附近也找不到其他能發動的車。",
           "effects": []
         },
         {
           "min": 46,
           "max": 70,
-          "text": "抽出少量殘油。",
+          "text": "從路邊報廢車殼拆下堪用板金，勉強把車體搶修到能重新上路！",
           "effects": [
             {
-              "op": "resource",
-              "key": "fuel",
-              "amount": 5
+              "op": "heal",
+              "target": "vehicle",
+              "amount": 8
             }
           ]
         },
         {
           "min": 71,
           "max": 85,
-          "text": "找到可拆下的廢料。",
+          "text": "拆下堪用的結構件與廢料，緊急修復了受損底盤。",
           "effects": [
+            {
+              "op": "heal",
+              "target": "vehicle",
+              "amount": 5
+            },
             {
               "op": "resource",
               "key": "scrap",
@@ -931,8 +936,7 @@
             "name": "單座改裝小車",
             "seats": 1,
             "max_health": 20,
-            "mod_slots": 2,
-            "fuel": 6
+            "mod_slots": 2
           }
         },
         {
@@ -943,8 +947,7 @@
             "name": "老舊轎車",
             "seats": 3,
             "max_health": 30,
-            "mod_slots": 2,
-            "fuel": 8
+            "mod_slots": 2
           }
         },
         {
@@ -955,8 +958,7 @@
             "name": "廂型車",
             "seats": 5,
             "max_health": 40,
-            "mod_slots": 3,
-            "fuel": 10
+            "mod_slots": 3
           }
         }
       ]

@@ -30,7 +30,7 @@ export function moralityLabel(m=0){
 
 const BEG_TYPES=[
  {kind:'medicine',amount:1,label:'1 份藥品',line:'「咳咳……拜託，我這傷口一直發炎，能施捨 1 份藥品給我嗎？」'},
- {kind:'fuel',amount:4,label:'4 點汽油',line:'「車子跟發電機都徹底乾了……好心人，能施捨 4 點汽油嗎？」'},
+ {kind:'scrap',amount:3,label:'3 份修車廢料',line:'「車子底盤撞裂動不了了……好心人，能施捨 3 份修車廢料應急嗎？」'},
  {kind:'scrap',amount:2,label:'2 份廢料',line:'「手頭連換口糧的鐵片都沒有了……能施捨 2 份廢料應急嗎？」'},
  {kind:'item',amount:1,label:'1 件裝備',line:'「在這條路上赤手空拳根本活不過今晚……背包裡要是有多餘裝備，能施捨一件給我嗎？」'}
 ];
@@ -65,7 +65,7 @@ export function wantedRadioBroadcast(s){
 
 function makePoliceEvent(game,alien){
  const hero=heroShortName(game.s),stars=wantedStars(game.s);
- const fineScrap=3+stars*2,fineFuel=4+stars*2;
+ const fineScrap=3+stars*2;
  return {
   id:alien?'police_alien':'police_human',
   title:alien?'外星執法巡邏攔檢':'人類警察臨檢路障',
@@ -75,7 +75,6 @@ function makePoliceEvent(game,alien){
   police:alien?'alien':'human',
   options:[
    {id:'police_bribe',label:`乖乖繳罰金保釋 · ${fineScrap} 廢料`,requires:[{resource:'scrap',minimum:fineScrap}],effects:[{op:'police_settle',resource:'scrap',amount:fineScrap}]},
-   {id:'police_fuel_bribe',label:`交出油料和解 · ${fineFuel} 汽油`,requires:[{resource:'fuel',minimum:fineFuel}],effects:[{op:'police_settle',resource:'fuel',amount:fineFuel}]},
    {id:'police_fight',label:'強行拒捕・下車開火',requires:[],effects:[{op:'police_combat',mode:'character',police:alien?'alien':'human'}]},
    {id:'police_chase',label:'猛踩油門・警匪公路追逐',requires:[],effects:[{op:'police_combat',mode:'vehicle',police:alien?'alien':'human'}]}
   ]
@@ -105,14 +104,14 @@ export function installMorality(Game,{ITEMS,clamp,display,clone}){
  // Build merchant loot table when attacking a merchant or shopkeeper
  Game.prototype.collectMerchantStock=function(c,npc){
   const shop=c?.service;
-  const loot={scrap:3+this.roll(4),fuel:0,medicine:0,items:[]};
+  const loot={scrap:3+this.roll(4),medicine:0,items:[]};
   if(shop==='npc_trade'||!shop){
-   const st=npc?.stock||{fuel:1,medicine:1,item:1};
-   if(st.fuel)loot.fuel+=10;
+   const st=npc?.stock||{patch:1,medicine:1,item:1};
+   if(st.patch??st.fuel)loot.scrap+=4;
    if(st.medicine)loot.medicine+=1;
    if(st.item&&npc?.tradeItem&&ITEMS[npc.tradeItem])loot.items.push(npc.tradeItem);
   }else{
-   if(['fuel_shop','general_shop'].includes(shop))loot.fuel+=14;
+   if(['fuel_shop','general_shop'].includes(shop))loot.scrap+=6;
    if(['pharmacy','general_shop','clinic'].includes(shop))loot.medicine+=2;
    if(['general_shop','equipment_shop'].includes(shop)){
     const keys=Object.keys(ITEMS);
@@ -145,12 +144,12 @@ export function installMorality(Game,{ITEMS,clamp,display,clone}){
   const partyAtk=this.alive().reduce((n,p)=>n+this.stat(p,'attack'),0);
   const chance=clamp(42+partyAtk*2,25,85);
   if(this.roll()<=chance){
-   const scrap=2+this.roll(3),fuel=this.roll(4)+1;
-   this.add('scrap',scrap);this.add('fuel',fuel);
+   const scrap=4+this.roll(4);
+   this.add('scrap',scrap);
    let extra='';
    if(this.roll()<=40){this.add('medicine',1);extra='、1 份藥品';}
    const q=rollMoralityAuthorQuip(this.s,'rob');
-   const msg=`${partyLabel(this.s)}亮出武器威脅${display(npc)}交出隨身財物！對方嚇得臉色發白，丟下 ${scrap} 份廢料、${fuel} 點汽油${extra}後倉皇逃進廢墟。`;
+   const msg=`${partyLabel(this.s)}亮出武器威脅${display(npc)}交出隨身財物！對方嚇得臉色發白，丟下 ${scrap} 份廢料${extra}後倉皇逃進廢墟。`;
    c.npc=null;c.dialogue=false;c.service=null;
    this.log('打劫得手',msg);this.s.notice=msg;
    if(q)appendMessage(this.s,'作者吐槽',q);
@@ -179,7 +178,7 @@ export function installMorality(Game,{ITEMS,clamp,display,clone}){
    if(roll===1){this.add('scrap',3);got='3 份廢料';}
    else if(roll===2){this.add('medicine',1);got='1 份藥品';}
    else if(npc.tradeItem&&ITEMS[npc.tradeItem]){this.s.inventory.push(npc.tradeItem);got=ITEMS[npc.tradeItem].name;}
-   else{this.add('fuel',4);got='4 點汽油';}
+   else{this.add('scrap',4);got='4 份精良零件廢料';}
    const q=rollMoralityAuthorQuip(this.s,'steal');
    const msg=`趁著${display(npc)}轉身整理行囊的空檔，${actor.name}神不知鬼不覺地順走了${got}。`;
    this.log('順手牽羊',msg);this.s.notice=msg;
@@ -195,13 +194,12 @@ export function installMorality(Game,{ITEMS,clamp,display,clone}){
   return true;
  };
 
- // Give charity when NPC begs for medicine, fuel, scrap, or an item (morality +14)
+ // Give charity when NPC begs for medicine, scrap, or an item (morality +14)
  Game.prototype.giveCharity=function(){
   const c=this.s.current,npc=c?.npc,req=c?.begRequest;
   if(this.s.mode!=='event'||!c?.dialogue||!npc||!req||c.charityGiven)return false;
   if(req.kind==='medicine'){if(this.s.resources.medicine<req.amount)return false;this.add('medicine',-req.amount);}
-  else if(req.kind==='fuel'){if(this.availableFuel()<req.amount)return false;this.add('fuel',-req.amount);}
-  else if(req.kind==='scrap'){if(this.s.resources.scrap<req.amount)return false;this.add('scrap',-req.amount);}
+  else if(req.kind==='scrap'||req.kind==='fuel'){if(this.s.resources.scrap<req.amount)return false;this.add('scrap',-req.amount);}
   else if(req.kind==='item'){if(!this.s.inventory.length)return false;this.s.inventory.shift();}
   c.charityGiven=true;
   npc.attitude='友善';
@@ -250,7 +248,6 @@ export function installMorality(Game,{ITEMS,clamp,display,clone}){
   if(loot&&this.s.mode!=='ending'){
    const parts=[];
    if(loot.scrap){this.add('scrap',loot.scrap);parts.push(`${loot.scrap} 份廢料`);}
-   if(loot.fuel){this.add('fuel',loot.fuel);parts.push(`${loot.fuel} 點汽油`);}
    if(loot.medicine){this.add('medicine',loot.medicine);parts.push(`${loot.medicine} 份藥品`);}
    if(loot.items?.length){
     for(const id of loot.items)if(ITEMS[id])this.s.inventory.push(id);
@@ -268,9 +265,9 @@ export function installMorality(Game,{ITEMS,clamp,display,clone}){
  const origEffect=Game.prototype.effect;
  Game.prototype.effect=function(f){
   if(f.op==='police_settle'){
-   this.add(f.resource,-f.amount);
+   this.add('scrap',-f.amount);
    this.changeMorality(15);
-   const msg=`${partyLabel(this.s)}忍痛交出 ${f.amount} ${f.resource==='fuel'?'點汽油':'份廢料'}作為罰金。警員清點完畢後揮手放行，這趟通緝風波暫時壓了下去。`;
+   const msg=`${partyLabel(this.s)}忍痛交出 ${f.amount} 份廢料作為罰金。警員清點完畢後揮手放行，這趟通緝風波暫時壓了下去。`;
    this.log('繳罰金保釋',msg);this.s.notice=msg;
    if(this.s.current)this.s.current.event.options=[];
    return;

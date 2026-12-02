@@ -66,9 +66,9 @@ export function installCombat(Game,{learned,POWERS,ITEMS,clamp,display}) {
   if(gunIdx>=0||hasVehicleWeapon(vStats))losses.push('weapon');
   const armorIdx=v.mods.indexOf('armor');
   if(armorIdx>=0||vStats.armor>0)losses.push('armor');
-  if(this.availableFuel()>1)losses.push('fuel');
+  if(v.hp>3)losses.push('hull');
   if(!losses.length||this.roll()>35)return '';
-  const pick=this.pick(losses);
+  const pick=safePick(this,losses);
   if(pick==='weapon'){
    if(gunIdx>=0){v.mods.splice(gunIdx,1);return ' 車載機槍被打飛了！';}
    v.weaponDamaged=true;return ' 車載武器受損失效，只能改為車體衝撞！';
@@ -77,9 +77,9 @@ export function installCombat(Game,{learned,POWERS,ITEMS,clamp,display}) {
    if(armorIdx>=0){v.mods.splice(armorIdx,1);return ' 外掛裝甲板被轟落一塊！';}
    v.armorDamaged=(v.armorDamaged||0)+1;return ' 車身裝甲凹陷剝落（裝甲 −1）！';
   }
-  const leak=Math.min(this.availableFuel()-1,2+(this.roll(3)-1));
-  this.add('fuel',-leak);
-  return ` 油箱被擊穿，漏出 ${leak} 點汽油！`;
+  const shock=Math.min(v.hp-1,2+(this.roll(2)%2));
+  v.hp=Math.max(1,v.hp-shock);
+  return ` 底盤結構受創，車況額外下降 ${shock} 點！`;
  };
 
  Game.prototype.enemyAvailablePowers=function(e){
@@ -355,7 +355,7 @@ export function installCombat(Game,{learned,POWERS,ITEMS,clamp,display}) {
     const dropRoll=this.roll();
     if(dropRoll<=25){
      if(dropRoll<=10){this.add('medicine',1);loot+=' 另搜出 1 份藥品。';}
-     else if(dropRoll<=18){const f=3+Math.floor(region/4);this.add('fuel',f);loot+=` 另抽出 ${f} 點汽油。`;}
+     else if(dropRoll<=18){const extraScrap=2+Math.floor(region/4);this.add('scrap',extraScrap);loot+=` 另拆下 ${extraScrap} 份備用零件廢料。`;}
      else{const eq=this.oracle('equipment').value;if(ITEMS[eq]){this.s.inventory.push(eq);loot+=` 另繳獲裝備：${ITEMS[eq].name}！`;}}
     }
     const winQuip=rollBattleAuthorQuip(this.s,'win');
