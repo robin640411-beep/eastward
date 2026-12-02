@@ -14,14 +14,14 @@ import {routeView} from './route-runtime.js';
 import {drawRoadside} from './roadside-art.js';
 import {ROAD_GROUND,groundedBox,groundRatio,groundShadow} from './scenery-ground.js';
 import {vehicleDriverAnchor,drawEncounterCue} from './encounter-marker.js';
-import {biomeAt,tripPose,enemyLayout,lightingAt,mixHex,ease,clamp01} from './journey-view-model.js';
+import {biomeAt,tripPose,enemyLayout,lightingAt,mixHex,ease,clamp01,isRoadBlockingEncounter,passByEncounterPose} from './journey-view-model.js';
 import {lightingMood,sunShadowVector,drawCastShadow,drawRoadDepthAndWetness,drawAtmosphereGrade,drawRoadsideEmissions,drawEncounterEmissions,drawPlayerVehicleLights} from './lighting-effects.js';
 import {enemyCombatMotion,stageCameraShake} from './combat-motion.js';
 import {ALIEN_CRAFT_CATALOG} from './dual-combat.js';
 import {siteExteriorImage,siteInteriorImage,currentExplorationDepth,siteDescriptor} from './deep-exploration.js';
 const W=384,H=240,images=new Map();let imageRevision=0;let reduced=reducedMotion(),stormStrength=0,stormStarted=0,stormKey='',currentMood=null,currentShadow=null;
 let canvas,ctx,state,assets,encounters,lastFrame=0,lastTime=0,clock=0,roadTravel=0,eventAt=0,key='',actionAt=-10,feedback=[],actionKind='',travelAt=0,tripDuration=12000,speed=1,viewZoom=.84,viewCarX=24,displayMinute=-1,selectedTarget=null,lightMinute=null,beat=null,beatAt=0,playback=false;
-let encounterCue=null,cueKey=null,cueStartedAt=0,cueAnchor=null;
+let encounterCue=null,cueKey=null,cueStartedAt=0,cueAnchor=null,departKey='',departRoadStart=null;
 // Keep the original sprite grid. A taller screen reveals more sky and shoulder.
 let stageTop=0,stageHeight=H,observedCanvas;
 function fitPixelStage(){
@@ -594,25 +594,34 @@ function encounterArt(current){
  if(current?.inside&&a&&!a.interior){const inner={gas:'019',garage:'020',clinic:'021',motel:'022',pharmacy:'017',market:'016',stall:'016',cars:'025',warehouse:'001'}[a.kind];if(inner)a=encounters['building_'+inner];}
  return a;
 }
-function drawEncounter(current,x,interior=false,preview=false){const a=encounterArt(current);if(!a)return;const customExt=!interior&&siteExteriorImage(current),customInt=interior&&siteInteriorImage(state);const collected=!preview&&!customExt&&!customInt&&!current?.event.options?.length&&!current?.dialogue&&['crate','luggage','toolbox','medicalbox','bag','cache','gift'].includes(a.kind);if(collected)ctx.globalAlpha=.45;const facade=!interior&&!customExt&&assets.facilities?.[a.kind],sheet=facade&&img(facade.image);if(customExt){rect(x+22,ROAD_GROUND.encounter-3,158,5,'#111c2699');paint(customExt,x,54,203,142);}else if(sheet){const box=groundedBox(facade,x,ROAD_GROUND.encounter,203);if(currentShadow)drawCastShadow(ctx,facade,box,currentShadow,1.2);else groundShadow(ctx,facade,box,.35);ctx.drawImage(sheet,...facade.rect,box.x,box.y,box.width,box.height);}else if(!customInt){paint(a.image,x,interior?68:54,interior?195:203,interior?136:142);}ctx.globalAlpha=1;
+function drawEncounter(current,x,interior=false,preview=false,passBy=false){const a=encounterArt(current);if(!a)return;const customExt=!interior&&siteExteriorImage(current),customInt=interior&&siteInteriorImage(state);const collected=!preview&&!passBy&&!customExt&&!customInt&&!current?.event.options?.length&&!current?.dialogue&&['crate','luggage','toolbox','medicalbox','bag','cache','gift'].includes(a.kind);const facade=!interior&&!customExt&&assets.facilities?.[a.kind],sheet=facade&&img(facade.image);if(customExt){rect(x+22,ROAD_GROUND.encounter-3,158,5,'#111c2699');paint(customExt,x,54,203,142);}else if(sheet){const box=groundedBox(facade,x,ROAD_GROUND.encounter,203);if(currentShadow)drawCastShadow(ctx,facade,box,currentShadow,1.2);else groundShadow(ctx,facade,box,.35);ctx.drawImage(sheet,...facade.rect,box.x,box.y,box.width,box.height);}else if(!customInt){paint(a.image,x,interior?68:54,interior?195:203,interior?136:142);}ctx.globalAlpha=1;
  if(current.place&&!current.place.inherited){const label=current.place.name;if(!interior){rect(x+22,133,3,ROAD_GROUND.encounter-133,'#7b837a');rect(x+179,133,3,ROAD_GROUND.encounter-133,'#7b837a');}rect(x+8,interior?45:110,187,24,'#142d36');rect(x+10,interior?47:112,183,1,'#b8b28c');text(label,x+18,interior?62:127,'#ece1b9',Math.min(13,166/label.length));}
  if(collected)text('已搜索',x+65,145,'#d4c28b',10);
  if(a.effect!=='storm'){ctx.save();ctx.translate(x-174,0);particles(a.effect,clock);ctx.restore();}
- if(a.bossId){const floatBoss=a.bossId==='fallen_angel',by=floatBoss?74+Math.sin(clock*2)*3:ROAD_GROUND.encounter-124;paintCombatant(enemyCombatArt({bossId:a.bossId}),x+34,by,124,124);}
- (a.creatures||[]).forEach((k,i)=>{const floating=['drone','wing','swarm'].includes(k),left=x+23+i*37,idle=!reduced?Math.round(Math.sin(clock*(floating?3.2:2.4)+i*1.7)*(floating?3:1)):0;if(!floating&&!interior)rect(left+10,ROAD_GROUND.encounter-1,30,2,'#172a3280');paintEnemy(k,left,(floating||interior?131:ROAD_GROUND.encounter-58)+idle,50,58);});
+ if(a.bossId&&!current.combatCleared){const floatBoss=a.bossId==='fallen_angel',by=floatBoss?74+Math.sin(clock*2)*3:ROAD_GROUND.encounter-124;paintCombatant(enemyCombatArt({bossId:a.bossId}),x+34,by,124,124);}
+ if(!current.combatCleared)(a.creatures||[]).forEach((k,i)=>{const floating=['drone','wing','swarm'].includes(k),left=x+23+i*37,idle=!reduced?Math.round(Math.sin(clock*(floating?3.2:2.4)+i*1.7)*(floating?3:1)):0;if(!floating&&!interior)rect(left+10,ROAD_GROUND.encounter-1,30,2,'#172a3280');paintEnemy(k,left,(floating||interior?131:ROAD_GROUND.encounter-58)+idle,50,58);});
  if(current.npc&&!(encounterCue&&current.npc.id===state.driver))person(current.npc,x+(interior?104:114),interior?147:153,interior?54:43);
- if(!preview&&!encounterCue&&(interior||current.dialogue)){const actor=state.party.find(p=>p.id===state.actorId&&p.hp>0)||state.party.find(p=>p.hp>0);if(actor)person(actor,interior?48:134,interior?157:166,interior?49:38,clock-eventAt<1.5)}
+ if(!preview&&!passBy&&!encounterCue&&(interior||current.dialogue)){const actor=state.party.find(p=>p.id===state.actorId&&p.hp>0)||state.party.find(p=>p.hp>0);if(actor)person(actor,interior?48:134,interior?157:166,interior?49:38,clock-eventAt<1.5)}
 }
 function updateReadouts(minutes,pose,view,driving){const biome=view.current;const minute=Math.floor(minutes),stamp=minute+':'+Math.round(pose.speed)+':'+biome.name+':'+driving+':'+view.remainingKm;if(stamp===displayMinute)return;displayMinute=stamp;const time=document.getElementById('journey-time'),speedEl=document.getElementById('journey-speed'),place=document.getElementById('journey-place');if(time)time.textContent=`第 ${Math.floor(minute/1440)+1} 天 · ${phaseName(minute)} ${String(Math.floor(minute/60)%24).padStart(2,'0')}:${String(minute%60).padStart(2,'0')}`;if(speedEl)speedEl.textContent=driving?Math.round(pose.speed):0;if(place)place.textContent=biome.name;const distance=document.getElementById('journey-distance'),progress=document.getElementById('journey-progress');if(distance)distance.textContent=view.remainingKm.toLocaleString('en-US');if(progress){const totalKm=view.totalKm||state?.totalKm||1000;progress.style.width=((1-view.remainingKm/totalKm)*100)+'%';progress.parentElement.setAttribute('aria-label','距離樂園還剩 '+view.remainingKm+' 公里');}}
 function frame(time){requestAnimationFrame(frame);if(!canvas?.isConnected||document.hidden){lastTime=time;return}if(time-lastFrame<33)return;const dt=Math.min((time-lastTime)/1000,.08)||.033;lastTime=time;lastFrame=time;clock+=dt;reduced=reducedMotion();
  cueAnchor=null;
  const s=state,titleDrive=!!s.titleDrive,driving=s.mode==='driving'||titleDrive,carFight=s.battle?.mode==='vehicle',u=titleDrive?.5:driving?clamp01((time-travelAt)/tripDuration):1,pose=tripPose(u),interior=!titleDrive&&(encounterCue?.inside??(s.current?.inside||s.frames?.at(-1)?.kind==='building'));
- // Both travelling and stopped use this camera, including the very last frame.
- const settle=1-Math.exp(-dt*8);viewZoom+=(pose.zoom-viewZoom)*settle;viewCarX+=(pose.carX-viewCarX)*settle;
  if(driving||carFight)roadTravel+=dt*(carFight?88:pose.speed)*speed;
+ const departing=(driving&&!titleDrive)?s.travel?.departingEncounter:null;
+ const depId=departing?`${s.stop}:${departing.instance||departing.event?.id||''}`:'';
+ if(depId!==departKey){departKey=depId;departRoadStart=depId?(roadTravel-(u>0.02?u*360:0)):null;}
+ const depArt=departing?encounterArt(departing):null;
+ const depBlocking=departing?isRoadBlockingEncounter(departing,depArt,assets?.facilities):false;
+ const passPose=(departing&&departRoadStart!==null)?passByEncounterPose(roadTravel-departRoadStart,depBlocking):null;
+ const targetZoom=(passPose&&u<.4)?Math.min(pose.zoom,passPose.zoom):pose.zoom;
+ const targetCarX=(passPose&&u<.4)?passPose.carX:pose.carX;
+ const carGround=Math.round(ROAD_GROUND.player+(passPose?passPose.detourY:0));
+ // Both travelling and stopped use this camera, including the very last frame.
+ const settle=1-Math.exp(-dt*8);viewZoom+=(targetZoom-viewZoom)*settle;viewCarX+=(targetCarX-viewCarX)*settle;
  const minute=titleDrive?(s.minutes+clock*12)%1440:s.minutes+(driving?60*u:0);if(lightMinute===null||Math.abs(minute-lightMinute)>120)lightMinute=minute;else lightMinute+=(minute-lightMinute)*(1-Math.exp(-dt*5));const light=lightingAt(lightMinute);
  const view=routeView(titleDrive?{...s,progress:1+(clock*.35)%98}:s,u),{from,to,blend}=view;ctx.clearRect(0,-stageTop,W,stageHeight);
- const outdoors=!(interior&&!driving)&&(!s.battle||carFight),currentWeather=driving?s.travel?.preview?.current:s.current;
+ const outdoors=!(interior&&!driving)&&(!s.battle||carFight),parkedEncounter=s.current||(s.mode==='ready'?s.passedEncounter:null),currentWeather=driving?s.travel?.preview?.current:parkedEncounter;
  const eventStorm=encounters[currentWeather?.event?.id]?.effect==='storm'?(driving?ease((u-.15)/.5):1):0;
  const ambientStorm=outdoors?ambientStormAt({seed:s.seed,biomeId:from.id,progress:s.progress||1,seconds:clock}):0;
  const stormTarget=outdoors?Math.max(eventStorm,ambientStorm):0;
@@ -624,12 +633,13 @@ function frame(time){requestAnimationFrame(frame);if(!canvas?.isConnected||docum
  const weather=outdoors?{seed:s.seed,seconds:clock,travel:roadTravel,layers:activeLayers,soft:reduced,light:light.light}:null;
  if(!s.battle||carFight){if(interior&&!driving&&!s.battle)room(-stageTop,stageHeight);else road(from,to,blend,light);}
  if(outdoors)drawWeatherSky(ctx,{seed:stormKey,seconds:clock-stormStarted,storm:stormStrength,soft:reduced});
- const current=driving?s.travel?.preview?.current:s.current,encX=driving?pose.eventX:210;
+ const current=driving?s.travel?.preview?.current:parkedEncounter,encX=driving?pose.eventX:210;
  if(s.battle)battle();else if(interior&&!driving){drawEncounter(s.current,153,true);if(encounterCue)cueDriver();}else{ctx.save();ctx.translate(0,220*(1-viewZoom));ctx.scale(viewZoom,viewZoom);
-  drawEncounter(current,encX,false,driving||!!current?.approaching);
+  if(passPose?.visible)drawEncounter(departing,passPose.eventX,false,true,true);
+  drawEncounter(current,encX,false,driving||!!current?.approaching,!driving&&!s.current);
   if(driving&&s.travel?.preview?.battle&&(!current||current.finalGate)){const e=s.travel.preview.battle.enemies[0];if(e){const floating=['drone','wing','swarm'].includes(e.key)||e.bossId==='fallen_angel',left=pose.eventX+(e.bossId?25:53),width=e.bossId?132:55,height=e.bossId?132:67;if(!floating)rect(left+width*.2,ROAD_GROUND.encounter-1,width*.6,2,'#172a3280');if(e.npc)person(e.npc,left,ROAD_GROUND.encounter-height,height);else paintCombatant(enemyCombatArt(e),left,floating?(e.bossId?70:125):ROAD_GROUND.encounter-height,width,height);}}
-  vehicle(s.vehicle,s.party,viewCarX,140,190,driving&&pose.speed>2,ROAD_GROUND.player);ctx.restore();
-  if(encounterCue)cueAnchor=vehicleDriverAnchor(assets,s,{x:viewCarX,y:140,width:190,ground:ROAD_GROUND.player,zoom:viewZoom});
+  vehicle(s.vehicle,s.party,viewCarX,140,190,driving&&pose.speed>2,carGround);ctx.restore();
+  if(encounterCue)cueAnchor=vehicleDriverAnchor(assets,s,{x:viewCarX,y:140,width:190,ground:carGround,zoom:viewZoom});
  }
  if(!interior&&(!s.battle||carFight)){if(from.id===to.id)roadside(from);else{ctx.globalAlpha=1-blend;roadside(from);ctx.globalAlpha=blend;roadside(to);ctx.globalAlpha=1;}}
  if(!s.battle||carFight){
@@ -638,8 +648,9 @@ function frame(time){requestAnimationFrame(frame);if(!canvas?.isConnected||docum
    const emit=b=>drawRoadsideEmissions(ctx,{seed:s.seed,region:b,travel:roadTravel,seconds:clock,assets,mood:currentMood,soft:reduced});
    if(from.id===to.id)emit(from);else{ctx.save();ctx.globalAlpha=1-blend;emit(from);ctx.globalAlpha=blend;emit(to);ctx.restore();}
    if(!s.battle){
+    if(passPose?.visible)drawEncounterEmissions(ctx,{current:departing,encounterArt:depArt,x:passPose.eventX,zoom:viewZoom,assets,seed:s.seed,seconds:clock,mood:currentMood,soft:reduced});
     drawEncounterEmissions(ctx,{current,encounterArt:encounterArt(current),x:encX,zoom:viewZoom,assets,seed:s.seed,seconds:clock,mood:currentMood,soft:reduced});
-    drawPlayerVehicleLights(ctx,{carX:viewCarX,carW:190,ground:ROAD_GROUND.player,zoom:viewZoom,vehicle:s.vehicle,mood:currentMood,driving:driving&&pose.speed>2});
+    drawPlayerVehicleLights(ctx,{carX:viewCarX,carW:190,ground:carGround,zoom:viewZoom,vehicle:s.vehicle,mood:currentMood,driving:driving&&pose.speed>2});
    }else if(carFight){
     drawPlayerVehicleLights(ctx,{carX:42,carW:152,ground:212,zoom:1,vehicle:s.vehicle,mood:currentMood,driving:true});
    }
@@ -658,9 +669,11 @@ export function mountWorld(el,s,a,eventArt,{duration=12000,travelStart=performan
  if(observedCanvas!==canvas){stageResize?.disconnect();stageResize?.observe(canvas);observedCanvas=canvas;}
  fitPixelStage();
  const next=s.current?.instance+':'+s.mode+':'+!!s.current?.inside;if(next!==key){eventAt=clock;key=next}
- // Warm actual approaching art so it is already on screen before stopping.
- const current=s.mode==='driving'?s.travel?.preview?.current:s.current;img(encounterArt(current)?.image);img(siteExteriorImage(current));img(siteInteriorImage(s));const facade=assets.facilities?.[encounterArt(current)?.kind];if(facade){img(facade.image);img(assets.interiors?.warehouse?.image);}img(assets.worlds?.[biomeAt(s.progress,s.seed,s.route).id]?.image);if(s.travel)img(assets.worlds?.[biomeAt(s.progress+s.travel.n,s.seed,s.route).id]?.image);if(s.current?.inside&&assets.interiors)Object.values(assets.interiors).slice(0,1).forEach(a=>img(a.image));
- if(current?.npc)combatPicture(npcCombatArt(current.npc));
+ // Warm actual approaching and departing art so transitions never flicker.
+ const current=s.mode==='driving'?s.travel?.preview?.current:(s.current||s.passedEncounter);
+ const departing=s.mode==='driving'?s.travel?.departingEncounter:null;
+ for(const enc of [current,departing]){if(!enc)continue;img(encounterArt(enc)?.image);img(siteExteriorImage(enc));const fac=assets.facilities?.[encounterArt(enc)?.kind];if(fac)img(fac.image);if(enc.npc)combatPicture(npcCombatArt(enc.npc));}
+ img(siteInteriorImage(s));if(assets.facilities?.[encounterArt(current)?.kind])img(assets.interiors?.warehouse?.image);img(assets.worlds?.[biomeAt(s.progress,s.seed,s.route).id]?.image);if(s.travel)img(assets.worlds?.[biomeAt(s.progress+s.travel.n,s.seed,s.route).id]?.image);if(s.current?.inside&&assets.interiors)Object.values(assets.interiors).slice(0,1).forEach(a=>img(a.image));
  if(encounterCue){const driver=s.party.find(p=>p.id===s.driver);if(driver){img(a.portraits[driver.race]);img(a.characters[driver.race+'_'+driver.profession]);}}
  const upcoming=s.battle||s.travel?.preview?.battle;
  if(upcoming){
