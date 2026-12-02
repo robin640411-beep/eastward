@@ -31,9 +31,11 @@ export function syncMessageContext(g,display){const s=g.s;if(!s)return;normalize
  if(s.journeyFlow.lastStop===undefined){s.journeyFlow.lastStop=s.stop;s.journeyFlow.stopStartMsgId=0;}
  else if(s.journeyFlow.lastStop!==s.stop){s.journeyFlow.lastStop=s.stop;s.journeyFlow.stopStartMsgId=Math.max(0,(s.messageSerial||0)-4);}
  if(c?.event){const key=[s.stop,c.instance,c.event.id,c.inside].join(':');if(s.journeyFlow.sceneKey!==key){s.journeyFlow.sceneKey=key;if(!c.rewardReceipt){
-  // Page 1: Event title (top, yellow) + event text + optional author aside (green) ONLY.
-  const aside=s.battle?'':authorAside(g,display);
-  appendMessage(s,c.place?.name||c.event.title,(c.observedText||fillStory(c.event.text,s,display))+aside,null,'event');
+  // Page 1: Event title (top, yellow) + event text ONLY.
+  // Page 2 (if rolled): Author snark gets its own dedicated green page — never glued beneath event text!
+  const aside=s.battle?'':authorAside(g,display).trim();
+  appendMessage(s,c.place?.name||c.event.title,c.observedText||fillStory(c.event.text,s,display),null,'event');
+  if(aside)appendMessage(s,'作者吐槽',aside,null,'author');
   // Page 2: NPC gets their own page with blue NPC name+nickname at the very top.
   if(c.npc){
    const meta=`${personRaceName(c.npc,g.d.catalog)} · ${personJobName(c.npc,g.d.catalog)}`;

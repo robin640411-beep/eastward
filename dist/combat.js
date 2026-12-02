@@ -359,8 +359,8 @@ export function installCombat(Game,{learned,POWERS,ITEMS,clamp,display}) {
      else{const eq=this.oracle('equipment').value;if(ITEMS[eq]){this.s.inventory.push(eq);loot+=` 另繳獲裝備：${ITEMS[eq].name}！`;}}
     }
     const winQuip=rollBattleAuthorQuip(this.s,'win');
-    if(winQuip)loot+=`\n${winQuip}`;
     this.log('戰鬥結束（我方勝利）',loot);
+    if(winQuip)appendMessage(this.s,'作者吐槽',winQuip,null,'author');
     this.s.notice=loot;
     this.finishCombat(true);return true;
    }
@@ -374,7 +374,7 @@ export function installCombat(Game,{learned,POWERS,ITEMS,clamp,display}) {
   this.s.notice=this.s.logs.slice(0,Math.min(turns.length+1,5)).reverse().map(l=>l.title+'：'+l.text).join('\n');
   const lowHp=this.alive().some(q=>q.hp<=Math.max(6,Math.floor(q.maxHp*0.28)));
   const roundQuip=rollBattleAuthorQuip(this.s,'round',{enemyPsi:b.roundEnemyPsi,missed:b.roundMissed,lowHp});
-  if(roundQuip){this.s.notice+=`\n${roundQuip}`;appendMessage(this.s,'作者吐槽',roundQuip);}
+  if(roundQuip)appendMessage(this.s,'作者吐槽',roundQuip,null,'author');
   if(b.enemyShield>0)b.enemyShield--;
   if(b.empJammed>0)b.empJammed--;
   if(b.tractorLocked>0)b.tractorLocked--;

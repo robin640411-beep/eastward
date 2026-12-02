@@ -85,11 +85,16 @@ test('companion whisper and storybook epilogue render rich narrative without adv
   const rngBefore=g.s.rng;
   const w=companionWhisper(g,display);
   assert.equal(g.s.rng,rngBefore);
+  const aside=authorAside(g,display).trim();
   if(w){
    whispered++;
-   const beforeCount=g.s.messages.length;
+   const beforeSerial=g.s.messageSerial||0;
    syncMessageContext(g,display);
-   assert.equal(g.s.messages.length,beforeCount+2);
+   assert.equal(g.s.messageSerial-beforeSerial,aside?3:2);
+   if(aside){
+    assert.equal(g.s.messages.at(-2).title,'作者吐槽');
+    assert.equal(g.s.messages.at(-2).speakerKind,'author');
+   }
    assert.equal(g.s.messages.at(-1).speakerKind,'party');
    assert(g.s.messages.at(-1).text.includes('「'));
   }
@@ -129,11 +134,15 @@ test('third-person hero naming, first-person author voice, absurd radio commerci
   assert(pg.text.includes(hero.name));
   assert(!pg.text.includes('{hero}')&&!pg.text.includes('{paradise}'));
  }
- // Prologue author snark appears probabilistically (neither always on nor always off across seeds)
+ // Prologue author snark is separated into pg.authorQuip (never glued beneath pg.text) and rolls probabilistically
  let withSnark=0,withoutSnark=0;
  for(let seed=1;seed<=40;seed++){
   const tg=new Game(d);tg.startRandom(seed);
-  for(const pg of originPages(tg)){if(pg.text.includes('\n\n（'))withSnark++;else withoutSnark++;}
+  for(const pg of originPages(tg)){
+   assert(!pg.text.includes('\n\n（'),'Author snark must never be concatenated below prologue text');
+   if(pg.authorQuip){assert(pg.authorQuip.startsWith('（'));withSnark++;}
+   else withoutSnark++;
+  }
  }
  assert(withSnark>10&&withoutSnark>10,'Prologue author snark must be probabilistic, not on every page');
  while(g.s.mode==='prologue')g.advancePrologue();
@@ -230,10 +239,8 @@ test('pure manual page-flipping replaces auto-scroll and portrait layout uses 40
  assert(mockWin.classes.has('has-more-text'));
  assert(isMessageReadingPaused());
  assert(advanceManualPage(mockEl));
- assert.equal(mockEl.scrollTop,56);
+ assert.equal(mockEl.scrollTop,80);
  assert(hasMessageOverflow(mockEl));
- assert(advanceManualPage(mockEl));
- assert.equal(mockEl.scrollTop,112);
  assert(advanceManualPage(mockEl));
  assert.equal(mockEl.scrollTop,140);
  assert(!hasMessageOverflow(mockEl));
@@ -430,30 +437,78 @@ test('combat message pane scopes to current battle messages and hides tap-to-fli
  stopMessageScroll();
 });
 
-test('single-event storybook display shows one yellow title at a time and merges author snark in green',async()=>{
- const {selectVisibleMessage,resetMessageScroll}=await import('../dist/message-scroll.js');
+test('true discrete page-flipping separates author remarks onto dedicated green pages and splits long text cleanly',async()=>{
+ const {selectVisibleMessage,expandStoryPages,paginateBlockText,resetMessageScroll}=await import('../dist/message-scroll.js');
  resetMessageScroll();
  const msgs=[
   {id:1,title:'完整備用車',text:'發現可以行駛的小車。'},
-  {id:2,title:'作者吐槽',text:'（作者自言自語。）'},
-  {id:3,title:'冒牌救援車',text:'路邊停著一輛可疑救護車。'}
+  {id:2,title:'作者吐槽',text:'（作者自言自語。）',speakerKind:'author'},
+  {id:3,title:'冒牌救援車',text:'路邊停著一輛可疑救護車。\n（連救護車都在騙人，這廢土真是沒救了。）'}
  ];
- // Starts at first unread when prologue/stepping, or advances one event per tap
+ // Page 1: Event 1 only (author snark is NEVER glued below it!)
  const p1=selectVisibleMessage(msgs,{prologue:true});
  assert.equal(p1.current.id,1);
- assert.deepEqual(p1.current.authorNotes,['（作者自言自語。）']);
+ assert.deepEqual(p1.current.authorNotes,[]);
+ assert.equal(p1.current.speakerKind,undefined);
+ assert.equal(p1.pageIndex,1);
+ assert.equal(p1.pageTotal,4);
  assert.equal(p1.hasNext,true);
+
+ // Flip 1 -> Page 2: Standalone green author remark page
  assert.equal(advanceManualPage(null),'next');
  const p2=selectVisibleMessage(msgs,{prologue:true});
- assert.equal(p2.current.id,3);
- assert.equal(p2.hasNext,false);
+ assert.equal(p2.current.id,2);
+ assert.equal(p2.current.title,'');
+ assert.equal(p2.current.speakerKind,'author');
+ assert.equal(p2.current.text,'（作者自言自語。）');
+ assert.equal(p2.pageIndex,2);
+ assert.equal(p2.hasNext,true);
+
+ // Flip 2 -> Page 3: Event 3 body text only (embedded author line was split out!)
+ assert.equal(advanceManualPage(null),'next');
+ const p3=selectVisibleMessage(msgs,{prologue:true});
+ assert.equal(p3.current.title,'冒牌救援車');
+ assert.equal(p3.current.text,'路邊停著一輛可疑救護車。');
+ assert(!p3.current.text.includes('（'));
+ assert.equal(p3.pageIndex,3);
+ assert.equal(p3.hasNext,true);
+
+ // Flip 3 -> Page 4: Embedded author remark on its own dedicated green page
+ assert.equal(advanceManualPage(null),'next');
+ const p4=selectVisibleMessage(msgs,{prologue:true});
+ assert.equal(p4.current.title,'');
+ assert.equal(p4.current.speakerKind,'author');
+ assert.equal(p4.current.text,'（連救護車都在騙人，這廢土真是沒救了。）');
+ assert.equal(p4.pageIndex,4);
+ assert.equal(p4.hasNext,false);
  assert.equal(advanceManualPage(null),false);
  resetMessageScroll();
+
+ // Prologue page with authorQuip splits into 2 discrete pages
+ const prologueExpanded=expandStoryPages([{
+  id:1,
+  title:'序章 · 「焚天之刃」蘇珊',
+  text:'兩年前西線反抗軍遭重創分散時，指揮官曾在最後一次短波裡下令「全體殘部向東方百里集結」。即使蘇珊不知道現在還有多少戰友活著，他依然決定驅車前往終點樂園，履行當初的集結約定。',
+  authorQuip:'（我在大綱裡寫下「終點樂園」這個名字的時候，其實只是隨手選了個好聽的詞。希望蘇珊千辛萬苦開到終點時，不會氣得想從書頁裡爬出來揍我。）'
+ }]);
+ assert.equal(prologueExpanded.length,2);
+ assert.equal(prologueExpanded[0].title,'序章 · 「焚天之刃」蘇珊');
+ assert(!prologueExpanded[0].text.includes('（'));
+ assert.equal(prologueExpanded[1].title,'');
+ assert.equal(prologueExpanded[1].speakerKind,'author');
+ assert(prologueExpanded[1].text.startsWith('（我在大綱裡寫下'));
+
+ // Long multi-sentence text splits cleanly into discrete sub-pages without mid-sentence tearing
+ const longPara='第一句描述荒原上的狂風吹過生鏽的路牌，發出低沉而悠長的嗚咽聲。第二句寫車燈在夜色裡切開濃霧，照亮前方斷裂的高架橋墩與廢棄收費亭。第三句記錄副駕駛座上的旅伴正低頭檢查手槍彈匣，神情緊繃卻一語不發。第四句補充遠方天際線偶爾閃過外星巡邏艦的幽藍探照光束，提醒眾人不能在此久留。';
+ const subPages=paginateBlockText(longPara,{hasTitle:true,hasPortrait:false});
+ assert(subPages.length>=2,'Overlong paragraph should split into at least 2 discrete pages');
+ for(const sp of subPages)assert(sp.endsWith('。'),'Each split page should end cleanly at a sentence boundary');
 
  const css=readFileSync(new URL('../dist/portrait-layout.css',import.meta.url),'utf8');
  assert(css.includes('strong.msg-title'));
  assert(css.includes('p.msg-body'));
  assert(css.includes('p.msg-author'));
+ assert(css.includes('.page-flip-count'));
 });
 
 test('morality system: rob, steal, charity, merchant full loot, GTA wanted radio/police, and saint pacification',async()=>{
